@@ -103,10 +103,53 @@
         @keyframes inkspill { from { clip-path: circle(0 at var(--tx, 100%) var(--ty, 0)); } to { clip-path: circle(150% at var(--tx, 100%) var(--ty, 0)); } }
 
         #arModal model-viewer { width: 100%; height: 100%; background: radial-gradient(circle at 50% 35%, #efe9dd, #cfc5b2); }
+        #roomFrame { position: relative; touch-action: none; user-select: none; -webkit-user-select: none; }
+        #roomArt { position: absolute; cursor: grab; box-shadow: 0 2px 3px rgba(0, 0, 0, .35), 0 14px 28px -10px rgba(0, 0, 0, .55); }
+        #roomArt:active { cursor: grabbing; }
+
+        /* ---- the little book ---- */
+        .book { position: relative; width: min(100%, 900px); margin: 0 auto; aspect-ratio: 900 / 600; perspective: 2400px; }
+        .book .inner { position: absolute; inset: 0; transition: transform .8s cubic-bezier(.4, .1, .2, 1); }
+        .book .half { position: absolute; top: 0; bottom: 0; width: 50%; }
+        .book .L { left: 0; } .book .R { left: 50%; }
+        .pg { position: absolute; inset: 0; overflow: auto; background: #fbf6ea; color: #2b2118; padding: clamp(16px, 3.2vw, 38px); font: 15px/1.6 Georgia, "Times New Roman", serif; scrollbar-width: thin; }
+        .L .pg, .leaf .face.back-left .pg { border-radius: 8px 2px 2px 8px; box-shadow: inset -22px 0 28px -20px rgba(70, 45, 20, .35), 0 10px 30px -12px rgba(40, 25, 10, .4); }
+        .R .pg, .leaf .pg { border-radius: 2px 8px 8px 2px; box-shadow: inset 22px 0 28px -20px rgba(70, 45, 20, .35), 0 10px 30px -12px rgba(40, 25, 10, .4); }
+        .pg.none { background: none; box-shadow: none !important; }
+        .pg h4 { font: 600 19px/1.2 "Playfair Display", Georgia, serif; margin: 0 0 4px; color: #7a2424; }
+        .pg h3 { font: 400 clamp(22px, 2.6vw, 30px)/1.15 "Playfair Display", Georgia, serif; margin: 0 0 6px; }
+        .pg p { margin: 0 0 14px; }
+        .pg .q { font-style: italic; }
+        .pg .meta { font-size: 13px; color: #7b6a58; }
+        .pg .num { position: absolute; bottom: 10px; font-size: 12px; color: #9a8a76; }
+        .L .pg .num { left: 18px; } .R .pg .num, .leaf .pg .num { right: 18px; }
+        .pg.cover { background: radial-gradient(circle at 30% 25%, #a03a33, #6e1f1f 70%); color: #f3dfa4; display: grid; place-content: center; text-align: center; gap: 10px; border: 0; }
+        .pg.cover::before { content: ""; position: absolute; inset: 14px; border: 1.5px solid rgba(243, 223, 164, .55); border-radius: 4px; pointer-events: none; }
+        .pg.cover h3 { color: #f3dfa4; font-size: clamp(26px, 3.6vw, 44px); }
+        .pg.paper-marble { background: radial-gradient(circle at 25% 20%, rgba(155, 44, 44, .28), transparent 42%), radial-gradient(circle at 75% 65%, rgba(227, 178, 60, .35), transparent 46%), radial-gradient(circle at 40% 90%, rgba(106, 27, 154, .18), transparent 40%), repeating-linear-gradient(115deg, #ecd9b8 0 3px, #e4cba3 3px 7px); }
+        .pg img { width: 100%; max-height: 72%; object-fit: contain; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); margin-bottom: 14px; }
+        .leaf { position: absolute; top: 0; bottom: 0; width: 50%; transform-style: preserve-3d; z-index: 3; }
+        .leaf.fwd { left: 50%; transform-origin: left center; animation: flipF .9s cubic-bezier(.45, .05, .25, 1) forwards; }
+        .leaf.bwd { left: 0; transform-origin: right center; animation: flipB .9s cubic-bezier(.45, .05, .25, 1) forwards; }
+        .leaf .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        .leaf .face.b { transform: rotateY(180deg); }
+        @keyframes flipF { to { transform: rotateY(-180deg); } }
+        @keyframes flipB { to { transform: rotateY(180deg); } }
+        .book.single { aspect-ratio: 3 / 4.3; width: min(100%, 440px); }
+        .book.single .half { width: 100%; }
+        .book.single .R { left: 0; }
+        .book.single .leaf { width: 100%; }
+        .book.single .leaf.fwd { left: 0; }
+        .book.single .leaf.bwd { left: 0; transform-origin: left center; animation-name: flipBs; }
+        @keyframes flipBs { from { transform: rotateY(-180deg); } to { transform: rotateY(0); } }
+        .book.single .pg { border-radius: 2px 8px 8px 2px !important; box-shadow: inset 22px 0 28px -20px rgba(70, 45, 20, .35), 0 10px 30px -12px rgba(40, 25, 10, .4) !important; }
+        .book.single .pg.none { box-shadow: none !important; }
 
         @media (prefers-reduced-motion: reduce) {
             .wash, .ink { animation: none !important; opacity: 1; filter: none; transform: none; }
             .reveal { opacity: 1; transform: none; transition: none; }
+            .leaf { display: none; }
+            .book .inner { transition: none; }
             ::view-transition-new(root) { animation: none; }
         }
     </style>
@@ -321,6 +364,63 @@
 
     </section>
 
+
+    <!-- See it in your space -->
+    <section id="space" class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-10 pb-20">
+        <div class="reveal flex items-end justify-between flex-wrap gap-3 mb-6">
+            <h2 class="text-xl sm:text-2xl">See it in your space</h2>
+            <p class="text-sm text-black/60 dark:text-white/60 max-w-xl">Pick a painting, or bring your own, and place it on your wall
+                or table through your phone’s camera. No phone handy? Try it on a photo of your room. Everything stays on your
+                device.</p>
+        </div>
+        <div class="reveal grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            <button class="space-pick group text-left" data-i="0">
+                <img src="media/cover-urges.webp" alt="" loading="lazy" class="w-full aspect-[4/5] object-cover rounded-2xl border border-black/10 dark:border-white/10 group-hover:shadow-soft transition">
+                <span class="block mt-2 text-sm font-medium">Urges &amp; Grudges</span>
+            </button>
+            <button class="space-pick group text-left" data-i="1">
+                <img src="media/cover-portrait.webp" alt="" loading="lazy" class="w-full aspect-[4/5] object-cover rounded-2xl border border-black/10 dark:border-white/10 group-hover:shadow-soft transition">
+                <span class="block mt-2 text-sm font-medium">Portrait</span>
+            </button>
+            <button class="space-pick group text-left" data-i="2">
+                <img src="media/cover-myway.webp" alt="" loading="lazy" class="w-full aspect-[4/5] object-cover rounded-2xl border border-black/10 dark:border-white/10 group-hover:shadow-soft transition">
+                <span class="block mt-2 text-sm font-medium">My Way</span>
+            </button>
+            <label id="ownTile" class="group cursor-pointer text-left">
+                <span class="w-full aspect-[4/5] rounded-2xl border-2 border-dashed border-black/20 dark:border-white/20 bg-white/60 dark:bg-white/5 group-hover:bg-black/5 dark:group-hover:bg-white/10 transition flex flex-col items-center justify-center text-center gap-2 p-4">
+                    <span class="text-3xl leading-none">＋</span>
+                    <span class="text-sm font-semibold">Your own painting</span>
+                    <span class="text-xs text-black/60 dark:text-white/60">Choose any image saved on your device, or drop it here</span>
+                </span>
+                <span class="block mt-2 text-sm font-medium">Try any painting</span>
+                <input id="ownFile" type="file" accept="image/*" class="sr-only">
+            </label>
+        </div>
+    </section>
+
+    <!-- The little book -->
+    <section id="book" class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-10 pb-20">
+        <div class="reveal text-center mb-8">
+            <h2 class="text-xl sm:text-2xl">The Little Book</h2>
+            <p class="mt-2 text-sm text-black/60 dark:text-white/60">Three paintings, four old voices. Tap the cover to open it.</p>
+        </div>
+        <div class="reveal">
+            <div class="book" id="bookEl" tabindex="0" aria-label="The Little Book. Use the arrow keys to turn the pages.">
+                <div class="inner" id="bookInner">
+                    <div class="half L" id="bookL"></div>
+                    <div class="half R" id="bookR"></div>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-center items-center gap-3">
+                <button id="bookPrev"
+                    class="rounded-full border border-black/10 dark:border-white/15 px-4 py-1.5 text-sm hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-40">← Back</button>
+                <span id="bookPos" class="text-xs text-black/60 dark:text-white/60 w-20 text-center"></span>
+                <button id="bookNext"
+                    class="rounded-full border border-black/10 dark:border-white/15 px-4 py-1.5 text-sm hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-40">Turn →</button>
+            </div>
+        </div>
+    </section>
+
     <!-- About -->
     <section id="about" class="max-w-5xl mx-auto px-6 sm:px-8 lg:px-10 pb-20">
         <div class="reveal grid md:grid-cols-5 gap-8 items-start">
@@ -472,11 +572,11 @@
         </div>
     </div>
 
-    <!-- AR: see it on your wall -->
+    <!-- AR: see it in your space -->
     <div id="arModal" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog" aria-labelledby="arTitle">
-        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" data-close></div>
-        <div class="relative mx-auto max-w-3xl h-full px-4 sm:px-6 py-6 flex flex-col gap-3">
-            <div class="flex items-start justify-between gap-3 text-white">
+        <div class="absolute inset-0 bg-black/75 backdrop-blur-sm" data-close></div>
+        <div class="relative mx-auto max-w-4xl h-full px-4 sm:px-6 py-5 flex flex-col gap-3 text-white">
+            <div class="flex items-start justify-between gap-3">
                 <div>
                     <h3 id="arTitle" class="text-xl sm:text-2xl"></h3>
                     <p id="arSub" class="text-sm text-white/70"></p>
@@ -484,10 +584,36 @@
                 <button data-close
                     class="rounded-full bg-white/90 text-ink px-3 py-1 text-xs font-semibold hover:bg-white">Close</button>
             </div>
-            <div id="arHost" class="relative flex-1 min-h-0 rounded-2xl overflow-hidden border border-white/10 shadow-soft">
-                <div id="arLoading" class="absolute inset-0 grid place-items-center text-sm text-[#4a3e1a] bg-[#efe9dd]">Stretching the canvas…</div>
+            <div class="flex gap-2" role="tablist">
+                <button id="tab3d" role="tab" class="tab rounded-full px-3 py-1.5 text-sm border">3D &amp; AR</button>
+                <button id="tabRoom" role="tab" class="tab rounded-full px-3 py-1.5 text-sm border">On a photo of my room</button>
             </div>
-            <div class="flex flex-wrap items-center gap-2" id="sizes"></div>
+            <div class="relative flex-1 min-h-0 rounded-2xl overflow-hidden border border-white/10 shadow-soft">
+                <div id="arHost" class="absolute inset-0">
+                    <div id="arLoading" class="absolute inset-0 grid place-items-center text-sm text-[#4a3e1a] bg-[#efe9dd]">Stretching the canvas…</div>
+                </div>
+                <div id="roomPane" class="absolute inset-0 hidden bg-[#1d1915] grid place-items-center">
+                    <label id="roomEmpty" class="cursor-pointer text-center p-6 flex flex-col items-center gap-3">
+                        <span class="text-3xl">＋</span>
+                        <span class="text-base font-semibold">Choose or take a photo of your room</span>
+                        <span class="text-sm text-white/70 max-w-sm">Then drag the painting where you want it and set its size. The photo never leaves your device.</span>
+                        <input id="roomFile" type="file" accept="image/*" class="sr-only">
+                    </label>
+                    <div id="roomFrame" class="hidden"><img id="roomImg" alt="Your room" draggable="false" class="block w-full h-full"><img id="roomArt" alt="" draggable="false"></div>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <div id="sizes" class="flex flex-wrap gap-2"></div>
+                <div id="placeBox" class="flex gap-2 sm:ml-auto">
+                    <button data-place="wall" class="place rounded-full px-3 py-1.5 text-sm border">On a wall</button>
+                    <button data-place="floor" class="place rounded-full px-3 py-1.5 text-sm border">On a table or floor</button>
+                </div>
+                <div id="roomTools" class="hidden flex flex-wrap items-center gap-2 sm:ml-auto">
+                    <label class="text-sm flex items-center gap-2">Size <input id="roomSize" type="range" min="6" max="70" value="24" class="w-28"></label>
+                    <label class="rounded-full px-3 py-1.5 text-sm border border-white/30 hover:bg-white/10 cursor-pointer">Change photo<input id="roomFile2" type="file" accept="image/*" class="sr-only"></label>
+                    <button id="roomSave" class="rounded-full px-3 py-1.5 text-sm font-semibold text-[#4a3e1a] bg-[#f5f0d6] hover:bg-[#e6dfb3]">Save picture</button>
+                </div>
+            </div>
             <p id="arNote" class="text-sm text-white/80"></p>
         </div>
     </div>
@@ -676,53 +802,316 @@
                 rio.observe(el);
             });
 
-            /* ---------- AR: see it on your wall ---------- */
+            /* ---------- See it in your space: 3D, AR and room photo (all on-device) ---------- */
             const ART = [
-                { id: 'urges', title: 'Urges & Grudges', sizes: [[25, 30], [42, 50], [63, 75]] },
-                { id: 'portrait', title: 'Portrait', sizes: [[23, 30], [39, 50], [59, 75]] },
-                { id: 'myway', title: 'My Way', sizes: [[22, 30], [38, 50], [56, 75]] }
+                { id: 'urges', title: 'Urges & Grudges', flat: 'media/flat-urges.jpg', sizes: [[25, 30], [42, 50], [63, 75]] },
+                { id: 'portrait', title: 'Portrait', flat: 'media/flat-portrait.jpg', sizes: [[23, 30], [39, 50], [59, 75]] },
+                { id: 'myway', title: 'My Way', flat: 'media/flat-myway.jpg', sizes: [[22, 30], [38, 50], [56, 75]] }
             ];
-            const SIZE = ['Small', 'Medium', 'Large'], KEY = ['s', 'm', 'l'];
+            const SIZE = ['Small', 'Medium', 'Large'], KEY = ['s', 'm', 'l'], HEIGHTS = [30, 50, 75];
             const ar = $('arModal');
-            let mvReady = null, mv = null, arI = 0, arS = 1;
+            let mvReady = null, mv = null, cur = null, sizeI = 1, place = 'wall', tab = '3d';
+            const glbCache = {};
             const loadMV = () => mvReady ||= new Promise((res, rej) => {
                 const s = document.createElement('script'); s.type = 'module';
-                s.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js';
+                s.src = 'vendor/model-viewer.min.js';
                 s.onload = res; s.onerror = rej; document.head.appendChild(s);
             }).then(() => customElements.whenDefined('model-viewer'));
-            function renderSizes() {
-                const a = ART[arI];
-                $('sizes').innerHTML = a.sizes.map((d, j) => `<button data-s="${j}" class="rounded-full px-3 py-1.5 text-sm border ${j === arS ? 'bg-white text-ink border-white' : 'text-white border-white/30 hover:bg-white/10'}">${SIZE[j]} · ${d[0]}×${d[1]} cm</button>`).join('');
-                const [w, h] = a.sizes[arS];
-                $('arSub').textContent = `${w} × ${h} cm (about ${Math.round(w / 2.54)} × ${Math.round(h / 2.54)} in), shown at true size.`;
+
+            // Build a stretched canvas (.glb) from any picture, right here in the browser.
+            async function makeGLB(img, Hm) {
+                const D = 0.022, Wm = Hm * img.naturalWidth / img.naturalHeight, w = Wm / 2, hh = Hm / 2;
+                const sc = Math.min(1, 1024 / Math.max(img.naturalWidth, img.naturalHeight));
+                const c = document.createElement('canvas');
+                c.width = Math.max(1, Math.round(img.naturalWidth * sc)); c.height = Math.max(1, Math.round(img.naturalHeight * sc));
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                const jpg = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg', .86))).arrayBuffer());
+                const F = {
+                    front: [[0, 0, 1], [[-w, -hh, D], [w, -hh, D], [w, hh, D], [-w, hh, D]]],
+                    back: [[0, 0, -1], [[w, -hh, 0], [-w, -hh, 0], [-w, hh, 0], [w, hh, 0]]],
+                    right: [[1, 0, 0], [[w, -hh, D], [w, -hh, 0], [w, hh, 0], [w, hh, D]]],
+                    left: [[-1, 0, 0], [[-w, -hh, 0], [-w, -hh, D], [-w, hh, D], [-w, hh, 0]]],
+                    top: [[0, 1, 0], [[-w, hh, D], [w, hh, D], [w, hh, 0], [-w, hh, 0]]],
+                    bottom: [[0, -1, 0], [[-w, -hh, 0], [w, -hh, 0], [w, -hh, D], [-w, -hh, D]]]
+                };
+                const parts = [], views = [], acc = []; let len = 0;
+                const add = (arr, target) => {
+                    const pad = (4 - len % 4) % 4; if (pad) { parts.push(new Uint8Array(pad)); len += pad; }
+                    const v = { buffer: 0, byteOffset: len, byteLength: arr.byteLength }; if (target) v.target = target;
+                    views.push(v); parts.push(new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength)); len += arr.byteLength;
+                    return views.length - 1;
+                };
+                const accessor = (arr, type, comp, count, mm) => {
+                    const a = { bufferView: add(arr, type === 'SCALAR' ? 34963 : 34962), componentType: comp, count, type };
+                    if (mm) { a.min = mm[0]; a.max = mm[1]; }
+                    acc.push(a); return acc.length - 1;
+                };
+                const prims = [];
+                for (const [names, uv, mat] of [[['front'], true, 0], [['back', 'right', 'left', 'top', 'bottom'], false, 1]]) {
+                    const P = [], N = [], T = [], I = [];
+                    for (const n of names) {
+                        const [nor, cs] = F[n], base = P.length / 3;
+                        for (const q of cs) { P.push(...q); N.push(...nor); }
+                        T.push(0, 1, 1, 1, 1, 0, 0, 0);
+                        I.push(base, base + 1, base + 2, base, base + 2, base + 3);
+                    }
+                    const mn = [0, 1, 2].map(k => Math.min(...P.filter((_, i) => i % 3 === k)));
+                    const mx = [0, 1, 2].map(k => Math.max(...P.filter((_, i) => i % 3 === k)));
+                    const at = { POSITION: accessor(new Float32Array(P), 'VEC3', 5126, P.length / 3, [mn, mx]), NORMAL: accessor(new Float32Array(N), 'VEC3', 5126, N.length / 3) };
+                    if (uv) at.TEXCOORD_0 = accessor(new Float32Array(T), 'VEC2', 5126, T.length / 2);
+                    prims.push({ attributes: at, indices: accessor(new Uint16Array(I), 'SCALAR', 5123, I.length), material: mat });
+                }
+                const iv = add(jpg);
+                const tail = (4 - len % 4) % 4; if (tail) { parts.push(new Uint8Array(tail)); len += tail; }
+                const g = {
+                    asset: { version: '2.0', generator: 'artfsy' }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0, name: 'painting' }], meshes: [{ primitives: prims }],
+                    materials: [{ name: 'paint', pbrMetallicRoughness: { baseColorTexture: { index: 0 }, metallicFactor: 0, roughnessFactor: .7 } },
+                    { name: 'canvas', pbrMetallicRoughness: { baseColorFactor: [.93, .9, .84, 1], metallicFactor: 0, roughnessFactor: .95 } }],
+                    textures: [{ source: 0, sampler: 0 }], samplers: [{ magFilter: 9729, minFilter: 9987 }],
+                    images: [{ bufferView: iv, mimeType: 'image/jpeg' }], buffers: [{ byteLength: len }], bufferViews: views, accessors: acc
+                };
+                let js = new TextEncoder().encode(JSON.stringify(g));
+                const jp = (4 - js.length % 4) % 4;
+                if (jp) { const t = new Uint8Array(js.length + jp).fill(0x20); t.set(js); js = t; }
+                const out = new Uint8Array(12 + 8 + js.length + 8 + len), dv = new DataView(out.buffer);
+                dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, out.length, true);
+                dv.setUint32(12, js.length, true); dv.setUint32(16, 0x4E4F534A, true); out.set(js, 20);
+                let o = 20 + js.length; dv.setUint32(o, len, true); dv.setUint32(o + 4, 0x004E4942, true); o += 8;
+                for (const part of parts) { out.set(part, o); o += part.length; }
+                return out;
             }
-            const setModel = () => { if (mv) mv.src = `media/ar/${ART[arI].id}-${KEY[arS]}.glb`; };
-            $('sizes').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; arS = +b.dataset.s; renderSizes(); setModel(); });
-            async function openAR(i) {
-                arI = i; $('arTitle').textContent = ART[i].title + ' — on your wall'; renderSizes();
-                ar.classList.remove('hidden'); document.body.style.overflow = 'hidden';
+            window.__makeGLB = makeGLB;
+
+            const sizesFor = () => cur.kind === 'hers' ? ART[cur.i].sizes
+                : HEIGHTS.map(H => [Math.round(H * cur.img.naturalWidth / cur.img.naturalHeight), H]);
+            const pill = (on) => on ? 'bg-white text-ink border-white' : 'text-white border-white/30 hover:bg-white/10';
+            function renderControls() {
+                const S = sizesFor();
+                $('sizes').innerHTML = S.map((d, j) => `<button data-s="${j}" class="rounded-full px-3 py-1.5 text-sm border ${pill(j === sizeI)}">${SIZE[j]} · ${d[0]}×${d[1]} cm</button>`).join('');
+                const [w, hgt] = S[sizeI];
+                $('arSub').textContent = `${w} × ${hgt} cm (about ${Math.round(w / 2.54)} × ${Math.round(hgt / 2.54)} in), shown at true size.`;
+                for (const b of document.querySelectorAll('#arModal .place')) b.className = `place rounded-full px-3 py-1.5 text-sm border ${pill(b.dataset.place === place)}`;
+                $('tab3d').className = `tab rounded-full px-3 py-1.5 text-sm border ${pill(tab === '3d')}`;
+                $('tabRoom').className = `tab rounded-full px-3 py-1.5 text-sm border ${pill(tab === 'room')}`;
+                $('arHost').classList.toggle('hidden', tab !== '3d');
+                $('roomPane').classList.toggle('hidden', tab !== 'room');
+                $('sizes').classList.toggle('hidden', tab !== '3d');
+                $('placeBox').classList.toggle('hidden', tab !== '3d');
+                $('roomTools').classList.toggle('hidden', tab !== 'room' || !roomReady);
+            }
+            async function setModel() {
+                if (!mv || !cur) return;
+                mv.setAttribute('ar-placement', place);
+                if (cur.kind === 'hers') {
+                    mv.setAttribute('ar-modes', 'webxr scene-viewer quick-look');
+                    mv.src = `media/ar/${ART[cur.i].id}-${KEY[sizeI]}.glb`;
+                } else {
+                    // a picture from the visitor's own device: built locally, never uploaded
+                    mv.setAttribute('ar-modes', 'webxr quick-look');
+                    const key = cur.key + '-' + sizeI;
+                    if (!glbCache[key]) glbCache[key] = URL.createObjectURL(new Blob([await makeGLB(cur.img, HEIGHTS[sizeI] / 100)], { type: 'model/gltf-binary' }));
+                    mv.src = glbCache[key];
+                }
+            }
+            async function open3D() {
                 try {
                     await loadMV();
                     if (!mv) {
                         mv = document.createElement('model-viewer');
-                        const attrs = { ar: '', 'ar-modes': 'webxr scene-viewer quick-look', 'ar-placement': 'wall', 'ar-scale': 'fixed', 'camera-controls': '', 'touch-action': 'pan-y', 'shadow-intensity': '0.8', 'environment-image': 'neutral', 'camera-orbit': '-18deg 80deg auto', 'interaction-prompt': 'none', alt: 'A 3D view of the painting' };
+                        const attrs = { ar: '', 'ar-scale': 'fixed', 'camera-controls': '', 'touch-action': 'pan-y', 'shadow-intensity': '0.8', 'environment-image': 'neutral', 'camera-orbit': '-18deg 80deg auto', 'interaction-prompt': 'none', alt: 'A 3D view of the painting' };
                         for (const k in attrs) mv.setAttribute(k, attrs[k]);
                         if (!reduce) mv.setAttribute('auto-rotate', '');
-                        mv.innerHTML = '<button slot="ar-button" class="absolute left-1/2 -translate-x-1/2 bottom-4 rounded-full px-5 py-2 text-sm font-semibold text-[#4a3e1a] bg-[#f5f0d6] hover:bg-[#e6dfb3]">Place it on my wall</button>';
+                        mv.innerHTML = '<button slot="ar-button" class="absolute left-1/2 -translate-x-1/2 bottom-4 rounded-full px-5 py-2 text-sm font-semibold text-[#4a3e1a] bg-[#f5f0d6] hover:bg-[#e6dfb3]">Place it in my room</button>';
                         mv.addEventListener('load', () => {
                             $('arLoading').classList.add('hidden');
-                            $('arNote').textContent = mv.canActivateAR ? 'Point your camera at a wall, then tap “Place it on my wall”.' : 'Drag to turn it. Open this page on your phone to hang it on your own wall.';
+                            if (tab === '3d') $('arNote').textContent = mv.canActivateAR ? 'Point your camera at a wall or a table, then tap “Place it in my room”.' : 'Drag to turn it. Open this page on your phone to place it in your room, or try it on a photo of your room.';
                         });
                         $('arHost').appendChild(mv);
                     }
-                    setModel();
-                } catch (e) { $('arLoading').textContent = 'The 3D view could not load. Check your connection and try again.'; }
+                    await setModel();
+                } catch (e) { $('arLoading').textContent = 'The 3D view could not load. Try “On a photo of my room” instead.'; }
+            }
+            function openSpace(c) {
+                cur = c; sizeI = 1;
+                $('arTitle').textContent = (c.kind === 'hers' ? ART[c.i].title : 'Your painting') + ' — in your space';
+                $('roomArt').src = c.kind === 'hers' ? ART[c.i].flat : c.url;
+                tab = '3d'; renderControls();
+                ar.classList.remove('hidden'); document.body.style.overflow = 'hidden';
+                open3D();
             }
             const closeAR = () => { ar.classList.add('hidden'); document.body.style.overflow = ''; };
             ar.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeAR));
             document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ar.classList.contains('hidden')) closeAR(); });
-            document.querySelectorAll('button.wall').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openAR(+b.dataset.i); }));
+            $('sizes').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sizeI = +b.dataset.s; renderControls(); setModel(); });
+            $('placeBox').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; place = b.dataset.place; renderControls(); setModel(); });
+            $('tab3d').addEventListener('click', () => { tab = '3d'; renderControls(); $('arNote').textContent = ''; open3D(); });
+            $('tabRoom').addEventListener('click', () => { tab = 'room'; renderControls(); $('arNote').textContent = roomReady ? 'Drag the painting to move it. Use the slider to resize.' : ''; if (roomReady) fitRoom(); });
+
+            // gallery buttons and the picker tiles
+            document.querySelectorAll('button.wall').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openSpace({ kind: 'hers', i: +b.dataset.i }); }));
+            document.querySelectorAll('.space-pick').forEach(b => b.addEventListener('click', () => openSpace({ kind: 'hers', i: +b.dataset.i })));
+            let ownN = 0;
+            function useOwn(file) {
+                if (!file || !file.type.startsWith('image/')) return;
+                const url = URL.createObjectURL(file), img = new Image();
+                img.onload = () => openSpace({ kind: 'own', img, url, key: 'own' + (++ownN) });
+                img.onerror = () => alert('That file could not be opened as a picture.');
+                img.src = url;
+            }
+            $('ownFile').addEventListener('change', e => { useOwn(e.target.files[0]); e.target.value = ''; });
+            const tile = $('ownTile');
+            tile.addEventListener('dragover', e => { e.preventDefault(); });
+            tile.addEventListener('drop', e => { e.preventDefault(); useOwn(e.dataTransfer.files[0]); });
+
+            // ---- room photo mode ----
+            let roomReady = false, artX = .5, artY = .4;
+            function fitRoom() {
+                const img = $('roomImg'), fr = $('roomFrame'), pane = $('roomPane');
+                if (!img.naturalWidth) return;
+                const pw = pane.clientWidth - 16, ph = pane.clientHeight - 16, s = Math.min(pw / img.naturalWidth, ph / img.naturalHeight);
+                fr.style.width = img.naturalWidth * s + 'px'; fr.style.height = img.naturalHeight * s + 'px';
+                placeArt();
+            }
+            function placeArt() {
+                const a = $('roomArt'), fr = $('roomFrame');
+                a.style.width = $('roomSize').value + '%';
+                const fw = fr.clientWidth, fh = fr.clientHeight, aw = a.offsetWidth, ah = a.offsetHeight;
+                a.style.left = (artX * fw - aw / 2) + 'px'; a.style.top = (artY * fh - ah / 2) + 'px';
+            }
+            function loadRoom(file) {
+                if (!file || !file.type.startsWith('image/')) return;
+                const img = $('roomImg'); img.onload = () => {
+                    roomReady = true; $('roomEmpty').classList.add('hidden'); $('roomFrame').classList.remove('hidden');
+                    renderControls(); fitRoom();
+                    $('arNote').textContent = 'Drag the painting to move it. Use the slider to resize.';
+                };
+                img.src = URL.createObjectURL(file);
+            }
+            $('roomFile').addEventListener('change', e => { loadRoom(e.target.files[0]); e.target.value = ''; });
+            $('roomFile2').addEventListener('change', e => { loadRoom(e.target.files[0]); e.target.value = ''; });
+            $('roomSize').addEventListener('input', placeArt);
+            $('roomArt').addEventListener('load', () => roomReady && placeArt());
+            addEventListener('resize', () => { if (roomReady && tab === 'room') fitRoom(); });
+            let drag = null;
+            $('roomArt').addEventListener('pointerdown', e => { e.preventDefault(); $('roomArt').setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, ax: artX, ay: artY }; });
+            $('roomArt').addEventListener('pointermove', e => {
+                if (!drag) return; const fr = $('roomFrame');
+                artX = Math.min(1, Math.max(0, drag.ax + (e.clientX - drag.x) / fr.clientWidth));
+                artY = Math.min(1, Math.max(0, drag.ay + (e.clientY - drag.y) / fr.clientHeight));
+                placeArt();
+            });
+            $('roomArt').addEventListener('pointerup', () => drag = null);
+            $('roomSave').addEventListener('click', () => {
+                const room = $('roomImg'), art = $('roomArt'), fr = $('roomFrame');
+                const k = Math.min(1, 2400 / Math.max(room.naturalWidth, room.naturalHeight));
+                const W = Math.round(room.naturalWidth * k), H = Math.round(room.naturalHeight * k), f = W / fr.clientWidth;
+                const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+                x.drawImage(room, 0, 0, W, H);
+                x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 24 * f / 2; x.shadowOffsetY = 10 * f / 2;
+                x.drawImage(art, art.offsetLeft * f, art.offsetTop * f, art.offsetWidth * f, art.offsetHeight * f);
+                c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'artfsy-in-my-room.jpg'; document.body.appendChild(a); a.click(); a.remove(); }, 'image/jpeg', .9);
+            });
+
+            /* ---------- The Little Book ---------- */
+            const VOICES = [
+                {
+                    t: 'Urges & Grudges', m: 'Acrylic, 2024 · Painted in quiet hours', img: 'media/flat-urges.jpg',
+                    plato: 'Socrates: Tell me, what do you see in the one lit window? Glaucon: A lamp, Socrates, and someone still awake. Socrates: And the dark windows, are they empty? Glaucon: Not empty. Asleep, or hiding. Socrates: Then she has painted the soul itself, which keeps one lamp burning while the rest of the house pretends to rest. Urges wake at night; grudges never sleep.',
+                    aristotle: 'Every made thing has four causes. Its matter is paint on a small white card; its form, a grey tower beneath a violet sky; its maker, a hand working in quiet hours. Its purpose is that we recognise ourselves in a single yellow window. Between too much darkness and too much light lies the mean, and here the mean is one window.',
+                    davinci: 'Observe that the violet deepens toward the top, where the air is thinner and the night is nearer. The ivy is darker where it turns from the moon and paler where it leans toward it. The walls are not grey, but many colours agreeing to look grey. Paint the small yellow window last, for light is always the final word.',
+                    picasso: 'A building is a box of secrets. She painted the secrets as black squares and let one escape in yellow. That is all you need. The moon is a fingernail, the ivy is gossip climbing the wall. Do not ask what the grudge is. If you knew, it would stop being yours.'
+                },
+                {
+                    t: 'Portrait', m: 'Acrylic, 2024 · Gallery Series', img: 'media/flat-portrait.jpg',
+                    plato: 'Socrates: Why does the painter leave the face empty? Phaedrus: Perhaps she ran out of time. Socrates: Or perhaps she painted not one girl but the Form of every girl who has worn gold for a wedding. A face would make her one person. Without it she is every bride, every sister, every daughter standing very still while the music begins.',
+                    aristotle: 'The eye is moved by order. Above, the gold lattice rises in diagonals; below, the bands lie flat as steps; between them the figure stands upright, the line that settles all the rest. The skirt widens as a bell widens, from the waist to the earth. Beauty lies in magnitude and arrangement, and this arrangement is complete.',
+                    davinci: 'To paint gold that shines, do not use gold. Lay small points of pale yellow upon the darkest blue and the eye will supply the glitter. Let the teal grow lighter where the folds receive the light, and let the hem be heavy with ornament, for weight belongs at the bottom of things, as it does in a column.',
+                    picasso: 'No face. Good. Faces lie. The dress tells the truth: midnight blue, sea green and gold thrown on like confetti. She stands like a vase in front of a fence. You do not need her eyes. You can feel her waiting for someone to tell her she looks beautiful.'
+                },
+                {
+                    t: 'My Way', m: 'Acrylic, 2024 · Stolen from a quiet morning', img: 'media/flat-myway.jpg',
+                    plato: 'Socrates: She sits on the roof with her cup, facing the turning sky. Does she look at the stars, or at their shadows? Glaucon: At the stars themselves, surely. Socrates: Then she has climbed out of the cave and found that the heavens are not still but moving. To drink her tea calmly beneath that, she must be very brave, or very happy.',
+                    aristotle: 'The picture divides in two: below, the roof, dark, straight and heavy; above, the sky, bright, curved and in motion. The figure sits on the boundary and belongs to both. This is the place of the mean, between the earth that holds us and the heavens that call us. She has chosen her way, and the painting shows the choice.',
+                    davinci: 'When the sky must move, let every stroke follow its current, as water bends around a stone. Each star must have its rings, for light spreads outward in circles. Draw the tiles smaller as they fall away from the eye. Keep the figure small, so that the sky may be large, as it truly is.',
+                    picasso: 'Van Gogh painted the sky screaming. She painted it humming. Same stars, different mood. A girl, a mug, a roof: that is the whole story. She is not going anywhere; she will stay until the coffee gets cold. Steal from the masters, then make it yours. She did.'
+                }
+            ];
+            const esc = s => s.replace(/[&<>"']/g, ch => '&#' + ch.charCodeAt(0) + ';');
+            const voice = (who, txt) => `<h4>${who}</h4><p class="q">${esc(txt)}</p>`;
+            const P = {
+                none: '<div class="pg none"></div>',
+                cover: '<div class="pg cover"><h3>The Little Book</h3><div style="font:italic 15px Georgia,serif">of artfsy_craftfsy</div><div style="font-size:12px;opacity:.8;margin-top:18px">open me</div></div>',
+                endpaper: '<div class="pg paper-marble"></div>',
+                intro: `<div class="pg"><h3>Three paintings, four old voices</h3><p>What would the old masters say if they walked into this studio?</p><p>Plato would ask questions. Aristotle would sort things into causes. Leonardo would take notes on the light. Picasso would say something rude and true.</p><p class="meta">Written in the manner of Plato, Aristotle, Leonardo da Vinci and Pablo Picasso. These are imagined words, not theirs.</p><p class="meta" style="margin-top:22px">Turn the page →</p></div>`,
+                outro: `<div class="pg" style="display:grid;place-content:center;text-align:center"><h3>Fin.</h3><p>Would you like a painting of your own, with a story to match?</p><p><a href="#contact" style="text-decoration:underline;text-underline-offset:4px">Let’s create together →</a></p></div>`
+            };
+            const content = [];
+            VOICES.forEach(v => {
+                content.push(`<div class="pg"><img src="${v.img}" alt="${esc(v.t)}" loading="lazy"><h3>${esc(v.t)}</h3><p class="meta">${esc(v.m)}</p></div>`);
+                content.push(`<div class="pg">${voice('Plato', v.plato)}${voice('Aristotle', v.aristotle)}</div>`);
+                content.push(`<div class="pg">${voice('Leonardo da Vinci', v.davinci)}${voice('Picasso', v.picasso)}</div>`);
+            });
+            const SPREAD = [P.none, P.cover, P.endpaper, P.intro, ...content, P.outro];
+            if (SPREAD.length % 2) SPREAD.push(P.endpaper);
+            const SINGLE = [P.cover, P.intro, ...content, P.outro];
+            const bookEl = $('bookEl'), inner = $('bookInner'), BL = $('bookL'), BR = $('bookR');
+            const narrow = matchMedia('(max-width: 700px)');
+            let s = 0, busy = false;
+            const pages = () => narrow.matches ? SINGLE : SPREAD;
+            const last = () => narrow.matches ? SINGLE.length - 1 : SPREAD.length / 2 - 1;
+            const withNum = (html, n) => n > 0 ? html.replace(/<\/div>$/, `<span class="num">${n}</span></div>`) : html;
+            function draw() {
+                bookEl.classList.toggle('single', narrow.matches);
+                if (narrow.matches) { BL.innerHTML = ''; BR.innerHTML = SINGLE[s]; inner.style.transform = ''; }
+                else {
+                    BL.innerHTML = withNum(SPREAD[2 * s], 2 * s - 2 > 0 && 2 * s < SPREAD.length - 1 ? 2 * s - 2 : 0);
+                    BR.innerHTML = withNum(SPREAD[2 * s + 1], 2 * s - 1 > 0 && 2 * s + 1 < SPREAD.length - 1 ? 2 * s - 1 : 0);
+                    inner.style.transform = s === 0 ? 'translateX(-25%)' : '';
+                }
+                $('bookPrev').disabled = s === 0; $('bookNext').disabled = s === last();
+                $('bookPos').textContent = s === 0 ? 'closed' : `${s} / ${last()}`;
+            }
+            function turn(d) {
+                const n = s + d; if (busy || n < 0 || n > last()) return;
+                if (reduce) { s = n; draw(); return; }
+                busy = true;
+                const leaf = document.createElement('div');
+                leaf.className = 'leaf ' + (d > 0 ? 'fwd' : 'bwd');
+                const P_ = pages();
+                if (narrow.matches) {
+                    if (d > 0) { leaf.innerHTML = `<div class="face">${P_[s]}</div><div class="face b">${P.none}</div>`; BR.innerHTML = P_[n]; }
+                    else { leaf.innerHTML = `<div class="face">${P_[n]}</div><div class="face b">${P.none}</div>`; }
+                } else if (d > 0) {
+                    leaf.innerHTML = `<div class="face">${SPREAD[2 * s + 1]}</div><div class="face b back-left">${SPREAD[2 * n]}</div>`;
+                    BR.innerHTML = SPREAD[2 * n + 1];
+                    if (s === 0) inner.style.transform = '';
+                } else {
+                    leaf.innerHTML = `<div class="face back-left">${SPREAD[2 * s]}</div><div class="face b">${SPREAD[2 * n + 1]}</div>`;
+                    BL.innerHTML = SPREAD[2 * n];
+                    if (n === 0) inner.style.transform = 'translateX(-25%)';
+                }
+                inner.appendChild(leaf);
+                leaf.addEventListener('animationend', () => { leaf.remove(); s = n; draw(); busy = false; }, { once: true });
+            }
+            $('bookNext').addEventListener('click', () => turn(1));
+            $('bookPrev').addEventListener('click', () => turn(-1));
+            bookEl.addEventListener('click', e => {
+                if (e.target.closest('a')) return;
+                const r = bookEl.getBoundingClientRect();
+                if (narrow.matches || s === 0) turn(e.clientX - r.left > r.width * .3 || s === 0 ? 1 : -1);
+                else turn(e.clientX - r.left > r.width / 2 ? 1 : -1);
+            });
+            bookEl.addEventListener('keydown', e => { if (e.key === 'ArrowRight') turn(1); if (e.key === 'ArrowLeft') turn(-1); });
+            let bx = null;
+            bookEl.addEventListener('touchstart', e => bx = e.touches[0].clientX, { passive: true });
+            bookEl.addEventListener('touchend', e => { if (bx === null) return; const dx = e.changedTouches[0].clientX - bx; bx = null; if (Math.abs(dx) > 50) { e.preventDefault(); turn(dx < 0 ? 1 : -1); } });
+            narrow.addEventListener('change', () => { s = 0; draw(); });
+            draw();
         }
+    </script>
+    <script>
+        // keep the site, the 3D viewer and the book working offline after the first visit
+        if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));
     </script>
 </body>
 
