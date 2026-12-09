@@ -1,471 +1,586 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>artfsy_craftfsy — Portfolio</title>
 
+    <!-- Which look? ?v=classic / ?v=living, remembered in this browser. The classic site lives at classic.html -->
+    <script>
+        (function () {
+            try {
+                var q = new URLSearchParams(location.search).get('v');
+                if (q) localStorage.build = q;
+                if ((q || localStorage.build) === 'classic') location.replace('classic.html' + location.hash);
+            } catch (e) { }
+            var d = document.documentElement;
+            try {
+                d.classList.toggle('dark', localStorage.theme === 'dark' ||
+                    (!('theme' in localStorage) && matchMedia('(prefers-color-scheme: dark)').matches));
+            } catch (e) { }
+        })();
+    </script>
 
-     <!-- Social Preview (Open Graph) -->
-  <meta property="og:title" content="artfsy_craftfsy — Portfolio" />
-  <meta property="og:description" content="paint · craft · delight" />
-  <meta property="og:image" content="https://artfsycraftfsy.vercel.app/fart-logo.jpg" />
-  <meta property="og:url" content="https://artfsycraftfsy.vercel.app/" />
-  <meta property="og:type" content="website" />
+    <!-- Social Preview (Open Graph) -->
+    <meta property="og:title" content="artfsy_craftfsy — Portfolio" />
+    <meta property="og:description" content="paint · craft · delight" />
+    <meta property="og:image" content="https://artfsycraftfsy.vercel.app/fart%20logo.jpg" />
+    <meta property="og:url" content="https://artfsycraftfsy.vercel.app/" />
+    <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="fart logo.jpg" type="image/jpeg">
 
-<!-- Default favicon -->
-<link rel="icon" href="fart logo.jpg" type="image/png">
-
-<!-- Dark mode favicon -->
-<link rel="icon" href="fart logo.jpg" type="image/png" media="(prefers-color-scheme: dark)">
-
-    <!-- Tailwind CDN + dark mode config -->
-    <script>
-        // Tailwind dark mode uses class on <html>
-        document.documentElement.classList.toggle(
-            'dark',
-            localStorage.theme === 'dark' ||
-            (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)
-        );
-    </script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class', theme: {
-                extend: {
-                    colors: {
-                        canvas: '#FAF7F2',
-                        ink: '#1A1A1A',
-                        washYellow: '#E3B23C',
-                        washRed: '#9B2C2C'
-                    },
-                    boxShadow: {
-                        soft: '0 6px 24px rgba(17,17,17,0.08)'
-                    }
-                }
-            }
-        }
-    </script>
-
-    <!-- Fonts -->
+    <link rel="preload" as="image" href="media/hero-myway.jpg">
+    <link rel="preload" as="image" href="media/cover-urges.webp" fetchpriority="high">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:wght@400;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap"
         rel="stylesheet">
 
     <style>
+        @view-transition { navigation: auto; }
+
         :root {
-            --grain: url('data:image/svg+xml;utf8,\
-      <svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220">\
-      <filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter>\
-      <rect width="220" height="220" filter="url(%23n)" opacity="0.05"/></svg>');
+            --canvas: #FAF7F2; --ink: #1A1A1A; --yellow: #E3B23C; --red: #9B2C2C; --red2: #B3261E; --violet: #6A1B9A;
+            --bg: var(--canvas); --fg: var(--ink); --muted: rgba(26, 26, 26, .62); --line: rgba(0, 0, 0, .1);
+            --card: rgba(255, 255, 255, .7); --soft: 0 6px 24px rgba(17, 17, 17, .08);
+            --grain: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter><rect width="220" height="220" filter="url(%23n)" opacity="0.05"/></svg>');
+            color-scheme: light;
         }
-
-        body {
-            font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        .dark {
+            --bg: #0b0b0b; --fg: #eaeaea; --muted: rgba(234, 234, 234, .62); --line: rgba(255, 255, 255, .1);
+            --card: rgba(255, 255, 255, .05); color-scheme: dark;
         }
+        * { box-sizing: border-box; min-width: 0; }
+        html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+        body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: clip; }
+        h1, h2, h3 { font-family: "Playfair Display", Georgia, serif; font-weight: 400; line-height: 1.08; margin: 0; text-wrap: balance; }
+        a { color: inherit; }
+        img, video { max-width: 100%; display: block; }
+        ::selection { background: rgba(227, 178, 60, .45); color: var(--ink); }
+        .wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+        .muted { color: var(--muted); }
 
-        h1,
-        h2,
-        h3,
-        h4 {
-            font-family: "Playfair Display", Georgia, serif;
+        /* drifting watercolour washes */
+        .washes { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+        .washes i { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; opacity: .55; animation: drift 38s ease-in-out infinite alternate; }
+        .washes i:nth-child(1) { left: -25vmax; top: -25vmax; background: radial-gradient(closest-side, rgba(227, 178, 60, .22), transparent); }
+        .washes i:nth-child(2) { right: -25vmax; bottom: -30vmax; background: radial-gradient(closest-side, rgba(155, 44, 44, .16), transparent); animation-duration: 46s; }
+        .washes i:nth-child(3) { right: -10vmax; top: 30vh; width: 40vmax; height: 40vmax; background: radial-gradient(closest-side, rgba(106, 27, 154, .10), transparent); animation-duration: 54s; }
+        .washes b { position: absolute; inset: 0; background-image: var(--grain); background-size: 220px; }
+        @keyframes drift { to { transform: translate(8vmax, 6vmax) scale(1.15); } }
+
+        /* nav */
+        header { position: sticky; top: 0; z-index: 40; padding-top: 14px; }
+        nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 18px; padding: 10px 14px; box-shadow: var(--soft); }
+        .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .brand img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; outline: 1px solid var(--line); }
+        .brand b { display: block; font-weight: 600; letter-spacing: .02em; line-height: 1.2; }
+        .brand small { font-size: 11px; color: var(--muted); }
+        .links { display: flex; gap: 22px; font-size: 14px; }
+        .links a { text-decoration: none; position: relative; }
+        .links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 2px; border-radius: 2px; background: var(--yellow); transform: scaleX(0); transform-origin: left; transition: transform .35s; }
+        .links a:hover::after { transform: scaleX(1); }
+        .tools { display: flex; gap: 8px; }
+        .pill { font: 500 13px Inter, system-ui, sans-serif; border: 1px solid var(--line); background: transparent; color: var(--fg); border-radius: 999px; padding: 8px 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; }
+        .pill:hover { background: rgba(127, 127, 127, .1); }
+        button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+        @media (max-width: 760px) { .links { display: none; } .brand small { display: none; } }
+
+        /* hero */
+        .hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(28px, 5vw, 72px); align-items: center; padding-block: clamp(36px, 6vw, 80px); }
+        .hero h1 { font-size: clamp(38px, 5.6vw, 72px); letter-spacing: -.02em; }
+        .hero h1 em { font-style: italic; color: var(--red); }
+        .dark .hero h1 em { color: #e8a36a; }
+        .lead { margin-top: 18px; font-size: clamp(16px, 1.4vw, 19px); color: var(--muted); max-width: 34em; }
+        .lead .c1 { color: var(--red2); } .lead .c2 { color: var(--yellow); } .lead .c3 { color: var(--violet); }
+        .dark .lead .c3 { color: #b98ae0; }
+        .ctas { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; }
+        .btn { font: 600 15px Inter, system-ui, sans-serif; border-radius: 999px; padding: 13px 24px; text-decoration: none; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; transition: transform .2s, background .2s; display: inline-flex; align-items: center; gap: 8px; }
+        .btn:hover { transform: translateY(-2px); }
+        .btn:active { transform: scale(.96, .92); }
+        .btn.gold { background: #f5f0d6; color: #4a3e1a; border-color: rgba(0, 0, 0, .06); }
+        .dark .btn.gold { background: rgba(113, 63, 18, .3); color: #fef08a; }
+        .stage { perspective: 1200px; display: grid; justify-items: center; }
+        .easel { position: relative; width: min(100%, 460px); aspect-ratio: 3/4; background: #ece5d6; border-radius: 4px; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.2, .8, .2, 1); box-shadow: 0 1px 0 #fff inset, 0 30px 60px -20px rgba(40, 25, 10, .45), 0 12px 24px -12px rgba(40, 25, 10, .35); }
+        .easel canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 4px; }
+        .easel .light { position: absolute; inset: 0; border-radius: 4px; pointer-events: none; mix-blend-mode: soft-light; background: radial-gradient(circle at var(--lx, 30%) var(--ly, 20%), rgba(255, 245, 220, .85), rgba(255, 245, 220, 0) 45%), linear-gradient(115deg, rgba(255, 255, 255, .12), rgba(0, 0, 0, .18)); transition: opacity .4s; }
+        .easel .sig { position: absolute; right: 12px; bottom: 8px; font: italic 13px "Playfair Display", serif; color: rgba(255, 255, 255, .75); opacity: 0; transition: opacity 1s; }
+        .easel.done .sig { opacity: 1; }
+        .hint { margin-top: 18px; display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); flex-wrap: wrap; justify-content: center; }
+        @media (max-width: 860px) { .hero { grid-template-columns: minmax(0, 1fr); } .easel { width: min(100%, 380px); } }
+
+        /* section heads */
+        section { padding-block: clamp(40px, 6vw, 80px); }
+        .head { display: flex; justify-content: space-between; align-items: end; gap: 12px; flex-wrap: wrap; margin-bottom: 26px; }
+        .head h2 { font-size: clamp(28px, 3.4vw, 44px); }
+
+        /* gallery */
+        .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+        @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 600px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+        .card { margin: 0; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); background: var(--card); transition: transform .5s cubic-bezier(.2, .8, .2, 1), box-shadow .5s; }
+        .card:hover { box-shadow: 0 24px 48px -24px rgba(0, 0, 0, .35); }
+        .frame { position: relative; aspect-ratio: 4/5; overflow: hidden; cursor: pointer; background-size: cover; background-position: center; }
+        .frame img, .frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .frame video { opacity: 0; transition: opacity .9s; }
+        .frame.live video { opacity: 1; }
+        .frame .glare { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, .28), transparent 50%); opacity: 0; transition: opacity .4s; }
+        .card:hover .glare { opacity: 1; }
+        .frame .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 16px 14px; color: #fff; background: linear-gradient(transparent, rgba(0, 0, 0, .6)); }
+        .frame .cap figcaption { font: 600 15px Inter, sans-serif; }
+        .frame .cap p { margin: 0; font-size: 12px; opacity: .85; }
+        .frame .watch { position: absolute; top: 14px; right: 14px; background: rgba(0, 0, 0, .6); color: #fff; border-radius: 999px; font-size: 12px; padding: 6px 12px; backdrop-filter: blur(6px); }
+        .card .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px; flex-wrap: wrap; }
+        .card .row span { font-size: 13px; color: var(--muted); }
+        .ps { margin-top: 22px; text-align: center; font-size: 14px; color: var(--muted); }
+
+        /* viewer */
+        dialog { border: 0; padding: 0; background: transparent; color: #fff; max-width: none; max-height: none; width: 100%; height: 100%; }
+        dialog::backdrop { background: rgba(8, 6, 4, .88); backdrop-filter: blur(6px); }
+        .vwrap { position: relative; height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; padding: max(14px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom)); }
+        .vtop, .vbot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; max-width: 900px; width: 100%; margin: 0 auto; }
+        .vtop h3 { font-size: clamp(20px, 3vw, 28px); }
+        .vtop p { margin: 0; font-size: 13px; opacity: .7; }
+        .vstage { position: relative; display: grid; place-items: center; touch-action: pan-y; overflow: hidden; }
+        .vstage video { max-height: 100%; max-width: 100%; border-radius: 14px; background: #000; }
+        .dpill { font: 500 14px Inter, sans-serif; color: #fff; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .2); border-radius: 999px; padding: 10px 16px; cursor: pointer; min-height: 44px; }
+        .dpill:hover { background: rgba(255, 255, 255, .22); }
+        .dpill.gold { background: var(--yellow); color: #2a2108; border-color: transparent; font-weight: 600; }
+        .shards { position: absolute; inset: 0; pointer-events: none; }
+        .shards i { position: absolute; inset: 0; background-size: contain; background-repeat: no-repeat; background-position: center; animation: shard .75s cubic-bezier(.5, 0, .75, 0) forwards; }
+        @keyframes shard { to { transform: translate(var(--tx), var(--ty)) rotate(var(--r)) scale(.9); opacity: 0; } }
+
+        /* AR */
+        .arwrap { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); max-width: 900px; margin: 0 auto; }
+        model-viewer { width: 100%; height: 100%; min-height: 300px; border-radius: 18px; background: radial-gradient(circle at 50% 35%, #efe9dd, #cfc5b2); --poster-color: transparent; }
+        .sizes { display: flex; gap: 8px; flex-wrap: wrap; }
+        .sizes button[aria-pressed=true] { background: #fff; color: #1a1a1a; }
+        .arnote { font-size: 14px; opacity: .8; margin: 0; }
+        .arbtn { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); }
+        .loading { position: absolute; inset: 0; display: grid; place-items: center; color: #4a3e1a; font-size: 14px; }
+
+        /* about */
+        .about { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+        .about .pic { border-radius: 20px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--soft); }
+        .about .pic img { width: 100%; }
+        .about h2 { font-size: clamp(28px, 3.4vw, 44px); margin-bottom: 16px; }
+        .about p { margin: 0 0 14px; max-width: 62ch; }
+        .about .n1 { color: var(--red); } .about .n2 { color: var(--red2); }
+        .dark .about .n1 { color: #fde047; } .dark .about .n2 { color: #fca5a5; }
+        @media (max-width: 760px) { .about { grid-template-columns: minmax(0, 1fr); } .about .pic { max-width: 320px; } }
+
+        /* timeline */
+        .tl { position: relative; max-width: 820px; margin: 0 auto; padding-left: 40px; }
+        .tl::before { content: ""; position: absolute; left: 12px; top: 6px; bottom: 6px; width: 4px; border-radius: 4px; background: linear-gradient(var(--yellow), var(--red), var(--violet)); transform-origin: top; }
+        .tl .it { position: relative; padding: 0 0 26px; }
+        .tl .it::before { content: ""; position: absolute; left: -36px; top: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--bg); border: 3px solid var(--yellow); }
+        .tl h3 { font-size: 22px; }
+        .tl .when { font-weight: 600; }
+        .tl p { margin: 2px 0 0; color: var(--muted); }
+        .intro { text-align: center; max-width: 60ch; margin: 0 auto 30px; color: var(--muted); }
+
+        /* contact */
+        form { max-width: 680px; margin: 0 auto; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: clamp(20px, 4vw, 34px); box-shadow: var(--soft); display: grid; gap: 16px; }
+        .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        @media (max-width: 560px) { .two { grid-template-columns: minmax(0, 1fr); } }
+        label span { font-weight: 600; font-size: 14px; }
+        input, textarea { width: 100%; margin-top: 6px; font: 16px Inter, sans-serif; color: var(--fg); background: color-mix(in srgb, var(--bg) 70%, white 30%); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; }
+        .dark input, .dark textarea { background: rgba(255, 255, 255, .05); }
+        .send { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .fine { text-align: center; font-size: 12px; color: var(--muted); margin: 0; }
+        footer { position: relative; text-align: center; padding: 26px 16px 34px; font-size: 14px; color: var(--muted); }
+        footer .by { position: absolute; right: 16px; bottom: 8px; font-size: 12px; font-style: italic; opacity: .7; }
+
+        /* scroll-painted reveals */
+        @supports (animation-timeline: view()) {
+            .reveal { animation: riseIn linear both; animation-timeline: view(); animation-range: entry 0% cover 25%; }
+            .reveal.paint { animation-name: paintIn; }
+            .tl::before { animation: drawLine linear both; animation-timeline: view(); animation-range: entry 20% cover 60%; }
+        }
+        @keyframes paintIn { from { clip-path: inset(0 100% 0 0 round 20px); opacity: .2; transform: translateY(24px); } to { clip-path: inset(0 0 0 0 round 20px); opacity: 1; transform: none; } }
+        @keyframes riseIn { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+        @keyframes drawLine { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+        #trail { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
         }
     </style>
 </head>
 
-<body class="bg-canvas text-ink dark:bg-[#0b0b0b] dark:text-[#eaeaea] selection:bg-yellow-200/60 selection:text-ink">
-    <!-- Decorative watercolor washes (subtle, non-neon) -->
-    <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10">
-        <div class="absolute -top-12 -left-12 w-64 h-64 rounded-full blur-2xl opacity-15 mix-blend-multiply"
-            style="background: radial-gradient(60% 60% at 50% 50%, #E3B23C33 0%, #E3B23C00 70%);"></div>
-        <div class="absolute -bottom-16 -right-16 w-80 h-80 rounded-full blur-3xl opacity-15 mix-blend-multiply"
-            style="background: radial-gradient(60% 60% at 50% 50%, #9B2C2C26 0%, #9B2C2C00 70%);"></div>
-        <div class="absolute inset-0" style="background-image: var(--grain); background-size: 220px 220px;"></div>
-    </div>
+<body>
+    <div class="washes" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+    <canvas id="trail" aria-hidden="true"></canvas>
 
-    <!-- Header -->
-    <header class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 pt-5">
-        <nav
-            class="flex items-center justify-between rounded-2xl border border-black/5 dark:border-white/10 bg-white/70 dark:bg-white/5 backdrop-blur-md px-4 py-3 shadow-soft">
-
-            <!-- Logo + Title -->
-            <a href="#top" class="flex items-center gap-2">
-                <!-- Logo -->
-                <span
-                    class="inline-flex h-8 w-8 items-center justify-center rounded-full overflow-hidden ring-1 ring-black/10 dark:ring-white/15">
-                    <img src="fart logo.jpg" alt="logo" class="h-full w-full object-cover" />
-                </span>
-
-                <!-- Title + Tagline -->
-                <div class="flex flex-col leading-tight">
-                    <div class="font-semibold tracking-wide">artfsy_craftfsy</div>
-                    <div class="text-[11px] text-black/60 dark:text-white/60">paint · craft · delight</div>
-                </div>
+    <header class="wrap">
+        <nav>
+            <a href="#top" class="brand">
+                <img src="fart logo.jpg" alt="artfsy_craftfsy logo" width="34" height="34">
+                <span><b>artfsy_craftfsy</b><small>paint · craft · delight</small></span>
             </a>
-
-            <!-- Nav Links (centered in available space) -->
-            <div class="hidden sm:flex flex-1 justify-center gap-6 text-sm">
-                <a href="#work" class="hover:underline underline-offset-4">Work</a>
-                <a href="#about" class="hover:underline underline-offset-4">About</a>
-                <a href="#contact" class="hover:underline underline-offset-4">Contact</a>
-            </div>
-
-            <!-- Theme Toggle -->
-            <div class="flex items-center gap-2">
-                <button id="themeToggle"
-                    class="rounded-full border border-black/10 dark:border-white/15 px-3 py-1.5 text-sm hover:bg-black/5 dark:hover:bg-white/10"
-                    aria-label="Toggle dark mode">
-                    <span id="themeLabel">Dark</span> ⏺
-                </button>
+            <div class="links"><a href="#work">Work</a><a href="#about">About</a><a href="#timeline">Timeline</a><a href="#contact">Contact</a></div>
+            <div class="tools">
+                <a class="pill" href="classic.html?v=classic" id="toClassic" title="Switch to the classic look">Classic</a>
+                <button class="pill" id="themeToggle" aria-label="Toggle dark mode"><span id="themeLabel">Dark</span> ⏺</button>
             </div>
         </nav>
     </header>
 
+    <main id="top">
+        <section class="wrap hero">
+            <div>
+                <h1>Have an idea in mind? <em>I’ll bring it to life on canvas.</em></h1>
+                <p class="lead"><span class="c1">Where color</span> speaks and <span class="c2">hands listen</span>. <span class="c3">Every stroke</span> tells a story.</p>
+                <div class="ctas">
+                    <a class="btn" href="#work">View Work</a>
+                    <a class="btn gold" href="#timeline">Order Timeline</a>
+                </div>
+            </div>
+            <div class="stage">
+                <div class="easel" id="easel" role="img" aria-label="The painting My Way, painting itself stroke by stroke">
+                    <canvas id="paint"></canvas>
+                    <div class="light"></div>
+                    <span class="sig">artfsy</span>
+                </div>
+                <div class="hint"><span>Move over the canvas to light the paint.</span><button class="pill" id="repaint">Paint it again</button></div>
+            </div>
+        </section>
 
-    <!-- Hero -->
-    <section id="top" class="max-w-4xl mx-auto px-6 sm:px-8 lg:px-10 text-center pt-14 pb-12">
-        <h1 class="text-3xl sm:text-4xl md:text-5xl leading-tight">
-            Have an idea in mind?<br class="hidden sm:block" />
-            <span class="whitespace-nowrap">I’ll bring it to life on canvas.</span>
-        </h1>
-       <p class="mt-4 text-sm sm:text-base text-black/70 dark:text-white/70">
-    <span class="text-[#B3261E]">Where color</span> speaks and 
-    <span class="text-[#E3B23C]">hands listen</span>. 
-    <span class="text-[#6A1B9A]">Every stroke</span> tells a story.
-</p>
+        <section id="work" class="wrap">
+            <div class="head reveal">
+                <h2>Gallery — in motion</h2>
+                <p class="muted">Tap to watch the creation unfold.</p>
+            </div>
+            <div class="grid" id="grid">
+                <figure class="card" data-i="0">
+                    <div class="frame" style="background-image:url(media/blur-urges.webp)" tabindex="0" role="button" aria-label="Watch Urges & Grudges">
+                        <img src="media/cover-urges.webp" alt="Urges & Grudges" width="800" height="1060" fetchpriority="high">
+                        <video muted playsinline loop preload="none" data-src="media/loop-urges.mp4"></video>
+                        <div class="glare"></div><span class="watch">▶ Watch</span>
+                        <div class="cap"><figcaption>Urges & Grudges</figcaption><p>Acrylic, 2024 · Painted in quiet hours</p></div>
+                    </div>
+                    <div class="row"><span>Process film</span><button class="pill wall">See it on your wall</button></div>
+                </figure>
+                <figure class="card" data-i="1">
+                    <div class="frame" style="background-image:url(media/blur-portrait.webp)" tabindex="0" role="button" aria-label="Watch Portrait">
+                        <img src="media/cover-portrait.webp" alt="Portrait" width="800" height="1066" loading="lazy">
+                        <video muted playsinline loop preload="none" data-src="media/loop-portrait.mp4"></video>
+                        <div class="glare"></div><span class="watch">▶ Watch</span>
+                        <div class="cap"><figcaption>Portrait</figcaption><p>Acrylic, 2024 · Gallery Series</p></div>
+                    </div>
+                    <div class="row"><span>Process film</span><button class="pill wall">See it on your wall</button></div>
+                </figure>
+                <figure class="card" data-i="2">
+                    <div class="frame" style="background-image:url(media/blur-myway.webp)" tabindex="0" role="button" aria-label="Watch My Way">
+                        <img src="media/cover-myway.webp" alt="My Way" width="800" height="1066" loading="lazy">
+                        <video muted playsinline loop preload="none" data-src="media/loop-myway.mp4"></video>
+                        <div class="glare"></div><span class="watch">▶ Watch</span>
+                        <div class="cap"><figcaption>My Way</figcaption><p>Acrylic, 2024 · Stolen from a quiet morning</p></div>
+                    </div>
+                    <div class="row"><span>Process film</span><button class="pill wall">See it on your wall</button></div>
+                </figure>
+            </div>
+            <p class="ps">P.S. If a video doesn’t load, blame the file path. Or your device. Definitely not me.</p>
+        </section>
 
+        <section id="about" class="wrap about">
+            <div class="pic reveal paint"><img src="fart img.jpg" alt="Artist portrait" loading="lazy"></div>
+            <div>
+                <h2 class="reveal">About the Artist</h2>
+                <p>I am <span class="n1">Fatima Shoukat</span>, known to most as <span class="n2">artfsy_craftfsy</span>. What began as a college jest “Artsy &amp; Craftsy” — evolved into an identity I own. My affair with painting began in childhood, borrowing my sister’s watercolours. For a season, I turned to cooking, yet art always returned, no longer pastime but solace. Acrylics lend me swiftness, oils grant me patience; together, they balance my hand.</p>
+                <p class="muted">At heart, my aim is simple: to take what is ordinary — a face, a moment, a fragment of life and render it into something that lingers. If my art leaves you comforted, nostalgic, quietly stirred, or traumatized, then it has spoken as it ought.</p>
+            </div>
+        </section>
 
-        <div class="mt-7 flex justify-center gap-3">
-            <a href="#work"
-                class="rounded-full px-5 py-2 text-sm font-semibold border border-black/10 dark:border-white/15 bg-white/70 dark:bg-white/5 hover:bg-black/5 dark:hover:bg-white/10">View
-                Work</a>
-            <a href="#timeline"
-                class="rounded-full px-5 py-2 text-sm font-semibold text-[#4a3e1a] dark:text-yellow-200 bg-[#f5f0d6] dark:bg-yellow-900/30 hover:bg-[#e6dfb3] dark:hover:bg-yellow-900/50 border border-black/5 dark:border-white/10">Order
-                Timeline</a>
+        <section id="timeline" class="wrap">
+            <div class="head reveal" style="justify-content:center"><h2>Timeline</h2></div>
+            <p class="intro">Art doesn’t come with overnight shipping. It matures — like fine wine, like ideas, like the perfect shade of red. Here’s how long brilliance usually takes:</p>
+            <div class="tl">
+                <div class="it reveal"><h3>Custom Pieces</h3><p><span class="when">2–4 weeks</span> — Because beauty insists on patience.</p></div>
+                <div class="it reveal"><h3>Digital Art</h3><p><span class="when">1–2 weeks</span> — The closest thing to instant gratification I offer.</p></div>
+                <div class="it reveal"><h3>Portraits</h3><p><span class="when">3–5 weeks</span> — Faces deserve reverence. Yours, especially.</p></div>
+                <div class="it reveal"><h3>Rush Jobs</h3><p><span class="when">+50%</span> — Genius on demand comes at a price, and with extra caffeine.</p></div>
+            </div>
+        </section>
+
+        <section id="contact" class="wrap">
+            <div class="head reveal" style="justify-content:center;text-align:center;flex-direction:column;align-items:center">
+                <h2>Let’s create together</h2>
+                <p class="muted" style="margin:0">Have an idea? Toss it here. I’ll turn it into something you can hang, frame, or flex.</p>
+            </div>
+            <form action="https://formsubmit.co/Fatimashoukat14@gmail.com" method="POST">
+                <div class="two">
+                    <label><span>Your Name</span><input type="text" name="name" required placeholder="Da Vinci Fan #27"></label>
+                    <label><span>Email</span><input type="email" name="email" required placeholder="you@example.com"></label>
+                </div>
+                <label><span>Project Notes</span><textarea name="message" rows="4" required placeholder="Think warm, textured, with a whisper of red…"></textarea></label>
+                <div class="send">
+                    <a href="https://instagram.com/artfsy_craftfsy" target="_blank" rel="noopener">Instagram: @artfsy_craftfsy</a>
+                    <button type="submit" class="btn gold">Send Message</button>
+                </div>
+                <p class="fine">No spam. No mailing list. Just paint.</p>
+            </form>
+        </section>
+    </main>
+
+    <footer>© <span id="year"></span> artfsy_craftfsy — This website is a canvas too.<span class="by">By nbl.</span></footer>
+
+    <!-- Film viewer -->
+    <dialog id="viewer" aria-label="Process film">
+        <div class="vwrap">
+            <div class="vtop"><div><h3 id="vTitle"></h3><p id="vMeta"></p></div><button class="dpill" id="vClose">Close</button></div>
+            <div class="vstage" id="vStage"><video id="vVideo" controls playsinline muted></video><div class="shards" id="shards"></div></div>
+            <div class="vbot"><button class="dpill" id="vPrev">← Previous</button><button class="dpill gold" id="vWall">See it on your wall</button><button class="dpill" id="vNext">Next →</button></div>
         </div>
-    </section>
+    </dialog>
 
-    <!-- Work (Video Gallery) -->
-    <section id="work" class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-10 pb-20">
-        <div class="flex items-end justify-between flex-wrap gap-3 mb-6">
-            <h2 class="text-xl sm:text-2xl">Gallery — in motion</h2>
-            <p class="text-sm text-black/60 dark:text-white/60">Tap to watch the creation unfold.
-            </p>
-        </div>
-
-        <!-- Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- Card 1 -->
-            <figure
-                class="group relative rounded-2xl overflow-hidden border border-black/10 dark:border-white/10 bg-white/60 dark:bg-white/5 hover:shadow-soft transition">
-                <div class="relative">
-                    <video id="vid1" class="w-full aspect-[4/5] object-cover" muted playsinline preload="metadata"
-                        poster="thumbnail03.png?text=My Way">
-                        <source src="/fart02.mp4" type="video/mp4" />
-                    </video>
-
-                    <!-- Play overlay -->
-                    <div id="overlay-vid1" onclick="togglePlay('vid1','overlay-vid1')"
-                        class="absolute inset-0 flex items-center justify-center cursor-pointer bg-black/30 hover:bg-black/50 transition">
-                        <span class="bg-black/70 text-white px-3 py-1 rounded-full text-sm">▶ Play</span>
-                    </div>
-
-                    <!-- Caption -->
-                    <div
-                        class="absolute bottom-3 left-3 right-3 text-white/95 opacity-0 group-hover:opacity-100 transition">
-                        <figcaption class="text-sm font-medium">Urges & Grudges</figcaption>
-                        <p class="text-xs text-white/80">Acrylic, 2024 · Painted in quiet hours</p>
-                    </div>
-                </div>
-            </figure>
-
-            <!-- Card 2 -->
-            <figure
-                class="group relative rounded-2xl overflow-hidden border border-black/10 dark:border-white/10 bg-white/60 dark:bg-white/5 hover:shadow-soft transition">
-                <div class="relative">
-                    <video id="vid2" class="w-full aspect-[4/5] object-cover" muted playsinline preload="metadata"
-                        poster="thumbnail02.PNG?text=Portrait">
-                        <source src="/fart01.mp4" type="video/mp4" />
-                    </video>
-
-                    <!-- Play overlay -->
-                    <div id="overlay-vid2" onclick="togglePlay('vid2','overlay-vid2')"
-                        class="absolute inset-0 flex items-center justify-center cursor-pointer bg-black/30 hover:bg-black/50 transition">
-                        <span class="bg-black/70 text-white px-3 py-1 rounded-full text-sm">▶ Play</span>
-                    </div>
-
-                    <!-- Caption -->
-                    <div
-                        class="absolute bottom-3 left-3 right-3 text-white/95 opacity-0 group-hover:opacity-100 transition">
-                        <figcaption class="text-sm font-medium">Portrait</figcaption>
-                        <p class="text-xs text-white/80">Acrylic, 2024 · Gallery Series</p>
-                    </div>
-                </div>
-            </figure>
-
-            <!-- Card 3 -->
-            <figure
-                class="group relative rounded-2xl overflow-hidden border border-black/10 dark:border-white/10 bg-white/60 dark:bg-white/5 hover:shadow-soft transition">
-                <div class="relative">
-                    <video id="vid3" class="w-full aspect-[4/5] object-cover" muted playsinline preload="metadata"
-                        poster="thumbnail01.png?text=urges & grudges">
-                        <source src="/fart03.mp4" type="video/mp4" />
-                    </video>
-
-                    <!-- Play overlay -->
-                    <div id="overlay-vid3" onclick="togglePlay('vid3','overlay-vid3')"
-                        class="absolute inset-0 flex items-center justify-center cursor-pointer bg-black/30 hover:bg-black/50 transition">
-                        <span class="bg-black/70 text-white px-3 py-1 rounded-full text-sm">▶ Play</span>
-                    </div>
-
-                    <!-- Caption -->
-                    <div
-                        class="absolute bottom-3 left-3 right-3 text-white/95 opacity-0 group-hover:opacity-100 transition">
-                        <figcaption class="text-sm font-medium">My Way</figcaption>
-                        <p class="text-xs text-white/80">Acrylic, 2024 · Stolen from a quiet morning</p>
-                    </div>
-                </div>
-            </figure>
-        </div>
-
-        <p class="mt-6 text-center text-sm text-black/60 dark:text-white/60">
-            P.S. If a video doesn’t load, blame the file path. Or your device. Definitely not me.
-        </p>
-
-        <script>
-            function togglePlay(videoId, overlayId) {
-                const video = document.getElementById(videoId);
-                const overlay = document.getElementById(overlayId);
-
-                if (video.paused) {
-                    video.play();
-                    overlay.style.display = "none"; // hide when playing
-                } else {
-                    video.pause();
-                    overlay.style.display = "flex"; // show again if paused
-                }
-
-                // Always bring overlay back when video ends
-                video.onended = () => {
-                    overlay.style.display = "flex";
-                };
-            }
-        </script>
-
-    </section>
-
-    <!-- About -->
-    <section id="about" class="max-w-5xl mx-auto px-6 sm:px-8 lg:px-10 pb-20">
-        <div class="grid md:grid-cols-5 gap-8 items-start">
-            <div class="md:col-span-2">
-                <div
-                    class="rounded-2xl overflow-hidden border border-black/10 dark:border-white/10 bg-white/60 dark:bg-white/5 shadow-soft">
-                    <img src="fart img.jpg" alt="Artist portrait" class="w-full object-cover" />
-                </div>
-            </div>
-            <div class="md:col-span-3">
-                <h3 class="text-xl sm:text-2xl mb-3">About the Artist</h3>
-                <p class="text-sm sm:text-base text-black/80 dark:text-white/80 leading-relaxed">
-                    I am <span
-                        class="text-[color:var(--washRed,#9B2C2C)]/80 dark:text-yellow-300">Fatima Shoukat</span>, known to most as <span
-                        class="text-[color:var(--washRed,#b3261eff)]/80 dark:text-red-300">artfsy_craftfsy</span>. What
-                    began as a college jest “Artsy & Craftsy” — evolved into an identity I own.
-                    My affair with painting began in childhood, borrowing my sister’s watercolours. For a season, I
-                    turned to cooking, yet art always returned, no longer pastime but solace. Acrylics lend me
-                    swiftness, oils grant me patience; together, they balance my hand.
-                </p>
-                <p class="mt-4 text-sm sm:text-base text-black/60 dark:text-white/60 leading-relaxed">
-                    At heart, my aim is simple: to take what is ordinary — a face, a moment, a fragment of life and
-                    render it into something that lingers. If my art leaves you comforted, nostalgic, quietly
-                    stirred, or traumatized, then it has spoken as it ought.
-                </p>
-            </div>
-
-    </section>
-
-
-    <!-- Commission Timeline -->
-    <section id="timeline" class="max-w-5xl mx-auto px-6 sm:px-8 lg:px-10 pb-20">
-        <div class="text-center mb-8 relative">
-            <h3 class="relative z-10 text-xl sm:text-2xl inline-block">Timeline</h3>
-
-        </div>
-
-        <p class="text-sm sm:text-base text-black/80 dark:text-white/80 leading-relaxed mb-8 text-center">
-            Art doesn’t come with overnight shipping. It matures — like fine wine, like ideas, like the perfect shade of
-            red. Here’s how long brilliance usually takes:
-        </p>
-
-        <div class="grid sm:grid-cols-2 gap-y-6 gap-x-12 text-sm sm:text-base">
-
-            <div class="border-b border-black/10 dark:border-white/10 pb-2">
-                <div class="flex justify-between items-start">
-                    <span class="text-black/70 dark:text-white/70 w-1/3">Custom Pieces:</span>
-                    <span class="font-medium text-black/90 dark:text-white w-2/3">2–4 weeks — Because beauty insists on
-                        patience.</span>
-                </div>
-            </div>
-
-            <div class="border-b border-black/10 dark:border-white/10 pb-2">
-                <div class="flex justify-between items-start">
-                    <span class="text-black/70 dark:text-white/70 w-1/3">Digital Art:</span>
-                    <span class="font-medium text-black/90 dark:text-white w-2/3">1–2 weeks — The closest thing to
-                        instant gratification I offer.</span>
-                </div>
-            </div>
-
-            <div class="border-b border-black/10 dark:border-white/10 pb-2">
-                <div class="flex justify-between items-start">
-                    <span class="text-black/70 dark:text-white/70 w-1/3">Portraits:</span>
-                    <span class="font-medium text-black/90 dark:text-white w-2/3">3–5 weeks — Faces deserve reverence.
-                        Yours, especially.</span>
-                </div>
-            </div>
-
-            <div class="border-b border-black/10 dark:border-white/10 pb-2">
-                <div class="flex justify-between items-start">
-                    <span class="text-black/70 dark:text-white/70 w-1/3">Rush Jobs:</span>
-                    <span class="font-medium text-black/90 dark:text-white w-2/3">+50% — Genius on demand comes at a
-                        price, and with extra caffeine.</span>
-                </div>
-            </div>
-
-        </div>
-    </section>
-
-
-
-    <!-- Contact -->
-    <section id="contact" class="max-w-4xl mx-auto px-6 sm:px-8 lg:px-10 pb-24">
-        <h3 class="text-xl sm:text-2xl text-center mb-2">Let’s create together</h3>
-        <p class="text-sm sm:text-base text-center text-black/60 dark:text-white/60 mb-6">
-            Have an idea? Toss it here. I’ll turn it into something you can hang, frame, or flex.
-        </p>
-
-        <form action="https://formsubmit.co/Fatimashoukat14@gmail.com" method="POST"
-            class="bg-white/70 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl p-6 sm:p-8 shadow-soft space-y-4 max-w-2xl mx-auto">
-
-            <!-- Name + Email -->
-            <div class="grid sm:grid-cols-2 gap-4">
-                <label class="block text-sm w-full">
-                    <span class="font-medium">Your Name</span>
-                    <input type="text" name="name" required
-                        class="mt-1 w-full rounded-md border border-black/10 dark:border-white/15 bg-white/80 dark:bg-white/5 px-3 py-2 outline-none focus:ring-2 focus:ring-black/10 dark:focus:ring-white/20"
-                        placeholder="Da Vinci Fan #27" />
-                </label>
-                <label class="block text-sm w-full">
-                    <span class="font-medium">Email</span>
-                    <input type="email" name="email" required
-                        class="mt-1 w-full rounded-md border border-black/10 dark:border-white/15 bg-white/80 dark:bg-white/5 px-3 py-2 outline-none focus:ring-2 focus:ring-black/10 dark:focus:ring-white/20"
-                        placeholder="you@example.com" />
-                </label>
-            </div>
-
-            <!-- Message -->
-            <label class="block text-sm">
-                <span class="font-medium">Project Notes</span>
-                <textarea name="message" rows="4" required
-                    class="mt-1 w-full rounded-md border border-black/10 dark:border-white/15 bg-white/80 dark:bg-white/5 px-3 py-2 outline-none focus:ring-2 focus:ring-black/10 dark:focus:ring-white/20"
-                    placeholder="Think warm, textured, with a whisper of red…"></textarea>
-            </label>
-
-            <!-- Submit + socials -->
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
-                <a href="https://instagram.com/artfsy_craftfsy" target="_blank"
-                    class="text-sm underline underline-offset-4 hover:opacity-80">Instagram: @artfsy_craftfsy</a>
-
-                <button type="submit"
-                    class="rounded-full px-6 py-2 text-sm font-semibold text-[#4a3e1a] dark:text-yellow-200 bg-[#f5f0d6] dark:bg-yellow-900/30 hover:bg-[#e6dfb3] dark:hover:bg-yellow-900/50 border border-black/5 dark:border-white/10 w-full sm:w-auto text-center">
-                    Send Message
-                </button>
-            </div>
-
-            <p class="text-[12px] text-black/50 dark:text-white/50 text-center">No spam. No mailing list. Just paint.
-            </p>
-        </form>
-    </section>
-
-
-    <footer class="relative text-center py-6 text-sm text-black/60 dark:text-white/60">
-        © <span id="year"></span> artfsy_craftfsy — This website is a canvas too.
-
-        <!-- anchored signature -->
-        <span class="absolute right-4 bottom-2 text-gray-400 text-xs italic">By nbl.</span>
-    </footer>
-
-    <!-- Modal -->
-    <div id="videoModal" class="fixed inset-0 z-50 hidden">
-        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
-        <div class="relative mx-auto max-w-4xl h-[80vh] px-6 flex items-center">
-            <div class="relative w-full rounded-2xl overflow-hidden bg-black shadow-soft border border-white/10">
-                <button id="closeModal"
-                    class="absolute top-2 right-2 z-10 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold hover:bg-white">Close</button>
-                <div class="relative w-full h-full aspect-video bg-black" id="playerHost"></div>
+    <!-- AR: see it on your wall -->
+    <dialog id="ar" aria-label="See it on your wall">
+        <div class="arwrap">
+            <div class="vtop" style="max-width:none"><div><h3 id="arTitle"></h3><p id="arSub">Pick a size, then place it on your wall.</p></div><button class="dpill" id="arClose">Close</button></div>
+            <div style="position:relative;min-height:0" id="arHost"><div class="loading" id="arLoading">Stretching the canvas…</div></div>
+            <div class="vbot" style="max-width:none">
+                <div class="sizes" id="sizes"></div>
+                <p class="arnote" id="arNote"></p>
             </div>
         </div>
-    </div>
+    </dialog>
 
-    <!-- Scripts -->
     <script>
-        // Year
-        document.getElementById('year').textContent = new Date().getFullYear();
+        {
+            const $ = id => document.getElementById(id);
+            const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const ART = [
+                { id: 'urges', title: 'Urges & Grudges', meta: 'Acrylic, 2024 · Painted in quiet hours', film: 'media/film-urges.mp4', cover: 'media/cover-urges.webp', sizes: [[25, 30], [42, 50], [63, 75]] },
+                { id: 'portrait', title: 'Portrait', meta: 'Acrylic, 2024 · Gallery Series', film: 'media/film-portrait.mp4', cover: 'media/cover-portrait.webp', sizes: [[23, 30], [39, 50], [59, 75]] },
+                { id: 'myway', title: 'My Way', meta: 'Acrylic, 2024 · Stolen from a quiet morning', film: 'media/film-myway.mp4', cover: 'media/cover-myway.webp', sizes: [[22, 30], [38, 50], [56, 75]] }
+            ];
 
-        // Theme toggle
-        const btn = document.getElementById('themeToggle');
-        const label = document.getElementById('themeLabel');
-        function updateLabel() {
-            label.textContent = document.documentElement.classList.contains('dark') ? 'Light' : 'Dark';
-        }
-        updateLabel();
-        btn.addEventListener('click', () => {
-            const d = document.documentElement;
-            d.classList.toggle('dark');
-            localStorage.theme = d.classList.contains('dark') ? 'dark' : 'light';
-            updateLabel();
-        });
+            $('year').textContent = new Date().getFullYear();
 
-        // Video modal
-        const modal = document.getElementById('videoModal');
-        const host = document.getElementById('playerHost');
-        const close = document.getElementById('closeModal');
+            // theme (same storage key as the classic site)
+            const label = $('themeLabel');
+            const syncLabel = () => label.textContent = document.documentElement.classList.contains('dark') ? 'Light' : 'Dark';
+            syncLabel();
+            $('themeToggle').addEventListener('click', () => {
+                const flip = () => {
+                    const d = document.documentElement; d.classList.toggle('dark');
+                    try { localStorage.theme = d.classList.contains('dark') ? 'dark' : 'light'; } catch (e) { }
+                    syncLabel();
+                };
+                document.startViewTransition && !reduce ? document.startViewTransition(flip) : flip();
+            });
+            $('toClassic').addEventListener('click', () => { try { localStorage.build = 'classic'; } catch (e) { } });
 
-        function openModal({ type, src }) {
-            host.innerHTML = '';
-            if (type === 'youtube') {
-                const id = (src.match(/(?:v=|\/)([0-9A-Za-z_-]{11})/) || [, ''])[1];
-                const iframe = document.createElement('iframe');
-                iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
-                iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
-                iframe.allowFullscreen = true;
-                iframe.className = 'w-full h-full';
-                host.appendChild(iframe);
-            } else {
-                const v = document.createElement('video');
-                v.src = src;
-                v.controls = true;
-                v.autoplay = true;
-                v.playsInline = true;
-                v.className = 'w-full h-full object-contain bg-black';
-                host.appendChild(v);
+            /* ---------- the painting that paints itself ---------- */
+            const easel = $('easel'), cv = $('paint'), ctx = cv.getContext('2d');
+            let px = null, lum = null, iw = 0, ih = 0, strokes = [], idx = 0, raf = 0, W = 0, H = 0, k = 1, seed = 7;
+            const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+            const at = (x, y) => { x = Math.max(0, Math.min(iw - 1, x | 0)); y = Math.max(0, Math.min(ih - 1, y | 0)); return y * iw + x; };
+            const grad = (x, y) => {
+                const L = (a, b) => lum[at(x + a, y + b)];
+                return [L(1, -1) + 2 * L(1, 0) + L(1, 1) - L(-1, -1) - 2 * L(-1, 0) - L(-1, 1),
+                L(-1, 1) + 2 * L(0, 1) + L(1, 1) - L(-1, -1) - 2 * L(0, -1) - L(1, -1)];
+            };
+            function ground() {
+                ctx.fillStyle = '#ebe4d4'; ctx.fillRect(0, 0, W, H);
+                ctx.globalAlpha = .07; ctx.fillStyle = '#6b5a40';
+                for (let y = 0; y < H; y += 3) ctx.fillRect(0, y, W, 1);
+                for (let x = 0; x < W; x += 3) ctx.fillRect(x, 0, 1, H);
+                ctx.globalAlpha = 1;
             }
-            modal.classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-        }
+            function build() {
+                seed = 7; strokes = [];
+                for (const [div, thr, len] of [[11, 0, 3], [20, 0, 4], [36, .12, 5], [70, .28, 6]]) {
+                    const R = W / div, st = R * .8, layer = [];
+                    for (let y = -st / 2; y < H + st; y += st) for (let x = -st / 2; x < W + st; x += st) {
+                        const sx = x + (rnd() - .5) * st, sy = y + (rnd() - .5) * st;
+                        const [g0, g1] = grad(sx / k, sy / k);
+                        if (Math.hypot(g0, g1) < thr && rnd() > .08) continue;
+                        const i = at(sx / k, sy / k) * 4, v = () => (rnd() - .5) * 18;
+                        const col = [px[i] + v(), px[i + 1] + v(), px[i + 2] + v()].map(c => Math.max(0, Math.min(255, c | 0)));
+                        const pts = [[sx, sy]]; let cx = sx, cy = sy, dx = 0, dy = 0;
+                        for (let s = 0; s < len; s++) {
+                            const [a, b] = grad(cx / k, cy / k); let tx = -b, ty = a, n = Math.hypot(tx, ty);
+                            if (n < .02) { const ang = Math.sin(cx * .03) + Math.cos(cy * .025); tx = Math.cos(ang); ty = Math.sin(ang); n = 1; }
+                            tx /= n; ty /= n; if (tx * dx + ty * dy < 0) { tx = -tx; ty = -ty; }
+                            dx = tx; dy = ty; cx += tx * R * .55; cy += ty * R * .55; pts.push([cx, cy]);
+                            const j = at(cx / k, cy / k) * 4;
+                            if (Math.abs(px[j] - col[0]) + Math.abs(px[j + 1] - col[1]) + Math.abs(px[j + 2] - col[2]) > 110) break;
+                        }
+                        layer.push({ pts, R, col });
+                    }
+                    for (let i = layer.length - 1; i > 0; i--) { const j = (rnd() * (i + 1)) | 0;[layer[i], layer[j]] = [layer[j], layer[i]]; }
+                    strokes.push(...layer);
+                }
+            }
+            function path(p, ox, oy) { ctx.beginPath(); ctx.moveTo(p[0][0] + ox, p[0][1] + oy); for (let i = 1; i < p.length; i++) ctx.lineTo(p[i][0] + ox, p[i][1] + oy); ctx.stroke(); }
+            function stroke(s) {
+                const [r, g, b] = s.col; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                ctx.globalAlpha = .92; ctx.strokeStyle = `rgb(${r},${g},${b})`; ctx.lineWidth = s.R; path(s.pts, 0, 0);
+                ctx.lineWidth = Math.max(.6, s.R * .12);
+                for (let i = 0; i < 5; i++) { const d = (rnd() - .5) * s.R * .7, f = (rnd() - .5) * 44; ctx.globalAlpha = .35; ctx.strokeStyle = `rgb(${r + f | 0},${g + f | 0},${b + f | 0})`; path(s.pts, d * .7, d); }
+                ctx.globalAlpha = .16; ctx.strokeStyle = '#fff'; ctx.lineWidth = s.R * .18; path(s.pts, -s.R * .18, -s.R * .22);
+                ctx.globalAlpha = .14; ctx.strokeStyle = '#000'; path(s.pts, s.R * .2, s.R * .24);
+                ctx.globalAlpha = 1;
+            }
+            let secs = 8;
+            function frame() {
+                const per = Math.ceil(strokes.length / (secs * 60));
+                for (let n = 0; n < per && idx < strokes.length; n++) stroke(strokes[idx++]);
+                if (idx < strokes.length) raf = requestAnimationFrame(frame); else easel.classList.add('done');
+            }
+            function startPaint(instant) {
+                cancelAnimationFrame(raf); if (!px) return;
+                const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+                W = Math.round(r.width * dpr); H = Math.round(r.height * dpr); if (!W || !H) return;
+                cv.width = W; cv.height = H; k = W / iw; ground(); build(); idx = 0; easel.classList.remove('done');
+                if (instant || reduce) { while (idx < strokes.length) stroke(strokes[idx++]); easel.classList.add('done'); }
+                else raf = requestAnimationFrame(frame);
+            }
+            const src = new Image();
+            src.onload = () => {
+                iw = src.width; ih = src.height;
+                const o = document.createElement('canvas'); o.width = iw; o.height = ih;
+                const c = o.getContext('2d'); c.drawImage(src, 0, 0); px = c.getImageData(0, 0, iw, ih).data;
+                lum = new Float32Array(iw * ih); for (let i = 0; i < iw * ih; i++) lum[i] = (.3 * px[i * 4] + .59 * px[i * 4 + 1] + .11 * px[i * 4 + 2]) / 255;
+                let seen = false; try { seen = sessionStorage.painted === '1'; sessionStorage.painted = '1'; } catch (e) { }
+                secs = seen ? 3 : 8; startPaint(false);
+            };
+            src.src = 'media/hero-myway.jpg';
+            $('repaint').addEventListener('click', () => { secs = 8; startPaint(false); });
+            let lastW = 0, rt = 0;
+            const easelRO = new ResizeObserver(e => { const w = e[0].contentRect.width; if (!lastW) { lastW = w; return; } if (Math.abs(w - lastW) < 8) return; lastW = w; clearTimeout(rt); rt = setTimeout(() => startPaint(true), 200); });
+            easelRO.observe(cv);
+            // the cursor is a gallery lamp; the canvas tilts toward it
+            easel.addEventListener('pointermove', e => {
+                const r = easel.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+                easel.style.setProperty('--lx', x * 100 + '%'); easel.style.setProperty('--ly', y * 100 + '%');
+                if (!reduce && e.pointerType === 'mouse') easel.style.transform = `rotateY(${(x - .5) * 10}deg) rotateX(${(.5 - y) * 8}deg)`;
+            });
+            easel.addEventListener('pointerleave', () => { easel.style.transform = ''; });
 
-        function closeModal() {
-            modal.classList.add('hidden');
-            host.innerHTML = '';
-            document.body.style.overflow = '';
-        }
+            /* ---------- gallery: covers come alive in view ---------- */
+            const cards = [...document.querySelectorAll('.card')];
+            const io = new IntersectionObserver(entries => {
+                for (const en of entries) {
+                    const fr = en.target, v = fr.querySelector('video');
+                    if (en.isIntersecting && !reduce) {
+                        if (!v.src) { v.src = v.dataset.src; v.addEventListener('playing', () => fr.classList.add('live'), { once: true }); }
+                        v.play().catch(() => { });
+                    } else if (v.src) v.pause();
+                }
+            }, { threshold: .45 });
+            cards.forEach((c, i) => {
+                const fr = c.querySelector('.frame');
+                io.observe(fr);
+                fr.addEventListener('click', () => openViewer(i, fr));
+                fr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openViewer(i, fr); } });
+                fr.addEventListener('pointermove', e => { const r = fr.getBoundingClientRect(); fr.style.setProperty('--gx', (e.clientX - r.left) / r.width * 100 + '%'); fr.style.setProperty('--gy', (e.clientY - r.top) / r.height * 100 + '%'); if (!reduce && e.pointerType === 'mouse') c.style.transform = `perspective(900px) rotateY(${((e.clientX - r.left) / r.width - .5) * 8}deg) rotateX(${(.5 - (e.clientY - r.top) / r.height) * 6}deg)`; });
+                fr.addEventListener('pointerleave', () => c.style.transform = '');
+                c.querySelector('.wall').addEventListener('click', () => openAR(i));
+            });
 
-        document.querySelectorAll('.open-video').forEach(btn => {
-            btn.addEventListener('click', () => openModal({ type: btn.dataset.type, src: btn.dataset.src }));
-        });
-        close.addEventListener('click', closeModal);
-        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal(); });
+            /* ---------- viewer with morph + cubist swipe ---------- */
+            const dlg = $('viewer'), vv = $('vVideo');
+            let cur = 0;
+            function fill(i) {
+                cur = (i + ART.length) % ART.length; const a = ART[cur];
+                $('vTitle').textContent = a.title; $('vMeta').textContent = a.meta;
+                vv.poster = a.cover; vv.src = a.film; vv.play().catch(() => { });
+            }
+            function openViewer(i, fr) {
+                const img = fr && fr.querySelector('img');
+                const go = () => { if (img) img.style.viewTransitionName = ''; fill(i); dlg.showModal(); vv.style.viewTransitionName = 'art'; };
+                if (document.startViewTransition && !reduce && img) {
+                    img.style.viewTransitionName = 'art';
+                    document.startViewTransition(go).finished.finally(() => { vv.style.viewTransitionName = ''; });
+                } else go();
+            }
+            function shatter(dir) {
+                if (reduce) return;
+                const host = $('shards'), r = vv.getBoundingClientRect(), s = host.getBoundingClientRect();
+                const cx = r.left - s.left + r.width / 2, cy = r.top - s.top + r.height / 2;
+                const poly = [[0, 0, 55, 0, 30, 45], [55, 0, 100, 0, 100, 35, 30, 45], [0, 0, 30, 45, 0, 70], [30, 45, 100, 35, 70, 80], [0, 70, 30, 45, 70, 80, 45, 100, 0, 100], [100, 35, 100, 100, 45, 100, 70, 80]];
+                host.innerHTML = poly.map((p, j) => {
+                    const pts = []; for (let q = 0; q < p.length; q += 2) pts.push(p[q] + '% ' + p[q + 1] + '%');
+                    const tx = (dir * -40 + (j % 3 - 1) * 60) + 'px', ty = ((j < 3 ? -1 : 1) * (40 + j * 12)) + 'px', rot = ((j % 2 ? 1 : -1) * (8 + j * 3)) + 'deg';
+                    return `<i style="left:${cx - r.width / 2}px;top:${cy - r.height / 2}px;width:${r.width}px;height:${r.height}px;inset:auto;background-image:url('${ART[cur].cover}');clip-path:polygon(${pts.join(',')});--tx:${tx};--ty:${ty};--r:${rot}"></i>`;
+                }).join('');
+                setTimeout(() => host.innerHTML = '', 800);
+            }
+            const step = d => { shatter(d); fill(cur + d); };
+            $('vPrev').addEventListener('click', () => step(-1));
+            $('vNext').addEventListener('click', () => step(1));
+            $('vClose').addEventListener('click', () => dlg.close());
+            $('vWall').addEventListener('click', () => { dlg.close(); openAR(cur); });
+            dlg.addEventListener('close', () => { vv.pause(); vv.removeAttribute('src'); vv.load(); });
+            dlg.addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+            let sx0 = null;
+            $('vStage').addEventListener('pointerdown', e => sx0 = e.clientX);
+            $('vStage').addEventListener('pointerup', e => { if (sx0 === null) return; const dx = e.clientX - sx0; sx0 = null; if (Math.abs(dx) > 60) step(dx < 0 ? 1 : -1); });
+
+            /* ---------- AR: see it on your wall ---------- */
+            const ar = $('ar'); let mvReady = null, arI = 0, arS = 1, mv = null;
+            const loadMV = () => mvReady ||= new Promise((res, rej) => {
+                const s = document.createElement('script'); s.type = 'module';
+                s.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js';
+                s.onload = res; s.onerror = rej; document.head.appendChild(s);
+            }).then(() => customElements.whenDefined('model-viewer'));
+            const SIZE = ['Small', 'Medium', 'Large'], KEY = ['s', 'm', 'l'];
+            function renderSizes() {
+                const a = ART[arI];
+                $('sizes').innerHTML = a.sizes.map((d, j) => `<button class="dpill" aria-pressed="${j === arS}" data-s="${j}">${SIZE[j]} · ${d[0]}×${d[1]} cm</button>`).join('');
+                const [w, h] = a.sizes[arS];
+                $('arSub').textContent = `${w} × ${h} cm (about ${Math.round(w / 2.54)} × ${Math.round(h / 2.54)} in), shown at true size.`;
+            }
+            $('sizes').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; arS = +b.dataset.s; renderSizes(); setModel(); });
+            function setModel() { if (mv) mv.src = `media/ar/${ART[arI].id}-${KEY[arS]}.glb`; }
+            async function openAR(i) {
+                arI = i; $('arTitle').textContent = ART[i].title + ' — on your wall'; renderSizes(); ar.showModal();
+                try {
+                    await loadMV();
+                    if (!mv) {
+                        mv = document.createElement('model-viewer');
+                        for (const [k2, v2] of Object.entries({ ar: '', 'ar-modes': 'webxr scene-viewer quick-look', 'ar-placement': 'wall', 'ar-scale': 'fixed', 'camera-controls': '', 'touch-action': 'pan-y', 'shadow-intensity': '0.8', 'shadow-softness': '0.9', 'environment-image': 'neutral', exposure: '1.05', 'camera-orbit': '-18deg 80deg auto', 'interaction-prompt': 'none', alt: 'A 3D view of the painting' })) mv.setAttribute(k2, v2);
+                        mv.innerHTML = '<button slot="ar-button" class="dpill gold arbtn">Place it on my wall</button>';
+                        mv.addEventListener('load', () => {
+                            $('arLoading').hidden = true;
+                            $('arNote').textContent = mv.canActivateAR ? 'Point your camera at a wall, then tap “Place it on my wall”.' : 'Drag to turn it. Open this page on your phone to hang it on your own wall.';
+                        });
+                        $('arHost').appendChild(mv);
+                    }
+                    if (!reduce) mv.setAttribute('auto-rotate', '');
+                    setModel();
+                } catch (e) { $('arLoading').textContent = 'The 3D view could not load. Check your connection and try again.'; }
+            }
+            $('arClose').addEventListener('click', () => ar.close());
+            for (const d of [dlg, ar]) d.addEventListener('click', e => { if (e.target === d) d.close(); });
+
+            /* ---------- a brush that follows the cursor ---------- */
+            if (!reduce && matchMedia('(pointer: fine)').matches) {
+                const tc = $('trail'), tx = tc.getContext('2d'), pts = [], cols = ['#E3B23C', '#9B2C2C', '#6A1B9A'];
+                let ci = 0, tr = 0, dpr = 1;
+                const size = () => { dpr = Math.min(2, devicePixelRatio || 1); tc.width = innerWidth * dpr; tc.height = innerHeight * dpr; };
+                size(); addEventListener('resize', size);
+                addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; pts.push({ x: e.clientX * dpr, y: e.clientY * dpr, a: 1, c: cols[(ci++ >> 5) % 3] }); if (!tr) tr = requestAnimationFrame(tick); }, { passive: true });
+                function tick() {
+                    tx.clearRect(0, 0, tc.width, tc.height); tx.lineCap = 'round';
+                    for (let i = 1; i < pts.length; i++) {
+                        const p = pts[i], q = pts[i - 1]; p.a -= .035;
+                        tx.globalAlpha = Math.max(0, p.a) * .35; tx.strokeStyle = p.c; tx.lineWidth = 2 + 10 * p.a * dpr;
+                        tx.beginPath(); tx.moveTo(q.x, q.y); tx.lineTo(p.x, p.y); tx.stroke();
+                    }
+                    while (pts.length && pts[0].a <= 0) pts.shift();
+                    if (pts.length > 60) pts.splice(0, pts.length - 60);
+                    tr = pts.length > 1 ? requestAnimationFrame(tick) : (tx.clearRect(0, 0, tc.width, tc.height), pts.length = 0, 0);
+                }
+            }
+        }
     </script>
 </body>
 
