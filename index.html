@@ -369,8 +369,7 @@
     <section id="space" class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-10 pb-20">
         <div class="reveal flex items-end justify-between flex-wrap gap-3 mb-6">
             <h2 class="text-xl sm:text-2xl">See it in your space</h2>
-            <p class="text-sm text-black/60 dark:text-white/60 max-w-xl">Pick a painting, or bring your own, and place it on your wall
-                or table through your phone’s camera. No phone handy? Try it on a photo of your room. Everything stays on your
+            <p class="text-sm text-black/60 dark:text-white/60 max-w-xl">Pick a painting, or bring your own, and place it on your wall through your phone’s camera. No phone handy? Try it on a photo of your room. Everything stays on your
                 device.</p>
         </div>
         <div class="reveal grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
@@ -604,10 +603,6 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <div id="sizes" class="flex flex-wrap gap-2"></div>
-                <div id="placeBox" class="flex gap-2 sm:ml-auto">
-                    <button data-place="wall" class="place rounded-full px-3 py-1.5 text-sm border">On a wall</button>
-                    <button data-place="floor" class="place rounded-full px-3 py-1.5 text-sm border">On a table or floor</button>
-                </div>
                 <div id="roomTools" class="hidden flex flex-wrap items-center gap-2 sm:ml-auto">
                     <label class="text-sm flex items-center gap-2">Size <input id="roomSize" type="range" min="6" max="70" value="24" class="w-28"></label>
                     <label class="rounded-full px-3 py-1.5 text-sm border border-white/30 hover:bg-white/10 cursor-pointer">Change photo<input id="roomFile2" type="file" accept="image/*" class="sr-only"></label>
@@ -890,13 +885,11 @@
                 $('sizes').innerHTML = S.map((d, j) => `<button data-s="${j}" class="rounded-full px-3 py-1.5 text-sm border ${pill(j === sizeI)}">${SIZE[j]} · ${d[0]}×${d[1]} cm</button>`).join('');
                 const [w, hgt] = S[sizeI];
                 $('arSub').textContent = `${w} × ${hgt} cm (about ${Math.round(w / 2.54)} × ${Math.round(hgt / 2.54)} in), shown at true size.`;
-                for (const b of document.querySelectorAll('#arModal .place')) b.className = `place rounded-full px-3 py-1.5 text-sm border ${pill(b.dataset.place === place)}`;
                 $('tab3d').className = `tab rounded-full px-3 py-1.5 text-sm border ${pill(tab === '3d')}`;
                 $('tabRoom').className = `tab rounded-full px-3 py-1.5 text-sm border ${pill(tab === 'room')}`;
                 $('arHost').classList.toggle('hidden', tab !== '3d');
                 $('roomPane').classList.toggle('hidden', tab !== 'room');
                 $('sizes').classList.toggle('hidden', tab !== '3d');
-                $('placeBox').classList.toggle('hidden', tab !== '3d');
                 $('roomTools').classList.toggle('hidden', tab !== 'room' || !roomReady);
             }
             async function setModel() {
@@ -924,7 +917,7 @@
                         mv.innerHTML = '<button slot="ar-button" class="absolute left-1/2 -translate-x-1/2 bottom-4 rounded-full px-5 py-2 text-sm font-semibold text-[#4a3e1a] bg-[#f5f0d6] hover:bg-[#e6dfb3]">Place it in my room</button>';
                         mv.addEventListener('load', () => {
                             $('arLoading').classList.add('hidden');
-                            if (tab === '3d') $('arNote').textContent = mv.canActivateAR ? 'Point your camera at a wall or a table, then tap “Place it in my room”.' : 'Drag to turn it. Open this page on your phone to place it in your room, or try it on a photo of your room.';
+                            if (tab === '3d') $('arNote').textContent = mv.canActivateAR ? 'Point your camera at a wall, then tap “Place it in my room”.' : 'Drag to turn it. Open this page on your phone to place it in your room, or try it on a photo of your room.';
                         });
                         $('arHost').appendChild(mv);
                     }
@@ -943,7 +936,6 @@
             ar.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeAR));
             document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ar.classList.contains('hidden')) closeAR(); });
             $('sizes').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sizeI = +b.dataset.s; renderControls(); setModel(); });
-            $('placeBox').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; place = b.dataset.place; renderControls(); setModel(); });
             $('tab3d').addEventListener('click', () => { tab = '3d'; renderControls(); $('arNote').textContent = ''; open3D(); });
             $('tabRoom').addEventListener('click', () => { tab = 'room'; renderControls(); $('arNote').textContent = roomReady ? 'Drag the painting to move it. Use the slider to resize.' : ''; if (roomReady) fitRoom(); });
 
